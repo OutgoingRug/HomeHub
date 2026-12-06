@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "3D modely";
+    var models = new[] { "Držák sluchátek", "Kryt Raspberry Pi 5", "Organizér na šroubky", "Háček na zeď", "Stojan na telefon", "Krabička na SD karty" };
+}
+
+@section Actions {
+    <button class="btn btn-primary" disabled>@Icons.Get("upload") Nahrát model</button>
+}
+
+<div class="filter-bar">
+    <input type="search" class="form-control" placeholder="Hledat model…" disabled/>
+    <select class="form-select" disabled><option>Všechny kategorie</option></select>
+    <select class="form-select" disabled><option>Řadit: nejnovější</option></select>
+</div>
+
+<div class="device-grid">
+    @foreach (var name in models)
+    {
+        <div class="hh-card">
+            <div class="placeholder-box mb-3">@Icons.Get("cube", "icon icon-lg")</div>
+            <div class="fw-semibold">@name</div>
+            <div class="device-sub mb-3">STL · 3MF · vytištěno 0×</div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" disabled>@Icons.Get("download") Stáhnout</button>
+                <button class="btn btn-sm btn-outline-secondary" disabled>Detail</button>
+            </div>
+        </div>
+    }
+</div>

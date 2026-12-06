@@ -1,0 +1,71 @@
+@{
+    ViewData["Title"] = "3D tiskárna";
+}
+
+@section Actions {
+    <a class="btn btn-outline-secondary" asp-action="History">@Icons.Get("history") Historie tisků</a>
+}
+
+<div class="row g-4">
+    <!-- Aktuální tisk -->
+    <div class="col-12 col-xl-8">
+        <div class="hh-card h-100">
+            <div class="hh-card-header">
+                <h2>@Icons.Get("printer") Aktuální tisk</h2>
+                <span class="status-badge online"><span class="dot online"></span>Tiskne</span>
+            </div>
+            <div class="row g-4 align-items-center">
+                <div class="col-md-4">
+                    <div class="placeholder-box" style="min-height:200px">Náhled modelu / kamera</div>
+                </div>
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <div class="progress-ring" style="--p:62"><div>62 %</div></div>
+                        <div>
+                            <div class="fw-semibold fs-5">drzak_sluchatek_v3.gcode</div>
+                            <div class="text-muted small">Vrstva 148 / 240 · PLA Galaxy Black</div>
+                            <div class="text-muted small">Uplynulo 2 h 14 min · zbývá ~1 h 21 min</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary" disabled>Pozastavit</button>
+                        <button class="btn btn-outline-danger" disabled>Zrušit tisk</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teploty -->
+    <div class="col-12 col-xl-4">
+        <div class="hh-card h-100">
+            <div class="hh-card-header"><h2>@Icons.Get("thermometer") Teploty</h2></div>
+            <partial name="_Meter" model="@(("Tryska", 215.0 / 300 * 100, "215 / 215 °C"))"/>
+            <partial name="_Meter" model="@(("Podložka", 60.0 / 120 * 100, "60 / 60 °C"))"/>
+            <partial name="_Meter" model="@(("Komora", 31.0 / 60 * 100, "31 °C"))"/>
+            <div class="placeholder-box mt-3" style="min-height:110px">Graf teplot v čase</div>
+        </div>
+    </div>
+
+    <!-- Info o tiskárně -->
+    <div class="col-12 col-md-6">
+        <div class="hh-card">
+            <div class="hh-card-header"><h2>@Icons.Get("info") Tiskárna</h2></div>
+            <dl class="kv">
+                <dt>Model</dt><dd>—</dd>
+                <dt>IP adresa</dt><dd><code>192.168.1.xx</code></dd>
+                <dt>Firmware</dt><dd>—</dd>
+                <dt>Připojení</dt><dd>LAN</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="hh-card">
+            <div class="hh-card-header">
+                <h2>@Icons.Get("history") Poslední tisky</h2>
+                <a asp-action="History" class="small">Vše →</a>
+            </div>
+            <div class="placeholder-box">Posledních 5 tisků</div>
+        </div>
+    </div>
+</div>

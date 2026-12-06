@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Chyba";
+}
+
+<div class="hh-card empty-state">
+    @Icons.Get("info")
+    <h2 class="h4 text-danger">Něco se pokazilo</h2>
+    <p>Při zpracování požadavku došlo k chybě.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small">ID požadavku: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Zpět na dashboard</a>
+</div>

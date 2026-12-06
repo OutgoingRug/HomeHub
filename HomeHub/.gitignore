@@ -1,0 +1,18 @@
+# Výstupy buildu
+bin/
+obj/
+
+# Uživatelská nastavení IDE
+*.user
+*.suo
+*.DotSettings.user
+.vs/
+
+# Lokální tajné nastavení (hesla, klíče) – nikdy necommitovat
+appsettings.Local.json
+*.env
+
+# Logy a dočasné soubory
+*.log
+Thumbs.db
+.DS_Store

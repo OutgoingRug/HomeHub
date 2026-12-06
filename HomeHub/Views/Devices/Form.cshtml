@@ -1,0 +1,96 @@
+@model DeviceFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? $"Upravit: {Model.Name}" : "Nové zařízení";
+    ViewData["Breadcrumb"] = "Zařízení";
+}
+
+@section Actions {
+    @if (isEdit)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">@Icons.Get("arrow-left") Zpět</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index">@Icons.Get("arrow-left") Zpět</a>
+    }
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7 col-xxl-6">
+        <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="hh-card" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id"/>
+
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" autofocus/>
+                    <span asp-validation-for="Name"></span>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label asp-for="DeviceType" class="form-label"></label>
+                    <select asp-for="DeviceType" class="form-select">
+                        @foreach (var t in Enum.GetValues<DeviceType>())
+                        {
+                            <option value="@t">@t.GetDisplayName()</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Hostname" class="form-label"></label>
+                    <input asp-for="Hostname" class="form-control"/>
+                    <span asp-validation-for="Hostname"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Location" class="form-label"></label>
+                    <input asp-for="Location" class="form-control"/>
+                    <span asp-validation-for="Location"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="IpAddress" class="form-label"></label>
+                    <input asp-for="IpAddress" class="form-control"/>
+                    <span asp-validation-for="IpAddress"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MacAddress" class="form-label"></label>
+                    <input asp-for="MacAddress" class="form-control"/>
+                    <span asp-validation-for="MacAddress"></span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@Icons.Get("check") @(isEdit ? "Uložit změny" : "Přidat zařízení")</button>
+        </form>
+    </div>
+
+    @if (!isEdit)
+    {
+        <div class="col-12 col-lg-5 col-xxl-4">
+            <div class="hh-card">
+                <div class="hh-card-header"><h2>@Icons.Get("info") Jak to funguje</h2></div>
+                <ol class="small text-muted ps-3 mb-0">
+                    <li class="mb-2">Přidáš zařízení tady ve webu.</li>
+                    <li class="mb-2">U <strong>počítače</strong> a <strong>serveru</strong> HomeHub rovnou vytvoří agenta a vygeneruje <strong>API klíč</strong>. U ostatních typů ho můžeš vytvořit později v detailu.</li>
+                    <li class="mb-2">Klíč vložíš do konfigurace agenta na zařízení.</li>
+                    <li>Agent začne posílat stav (CPU, RAM, disky…) a zařízení se objeví jako online.</li>
+                </ol>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

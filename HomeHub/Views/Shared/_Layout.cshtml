@@ -1,0 +1,88 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="cs" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] · HomeHub</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/HomeHub.styles.css" asp-append-version="true"/>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-logo">@Icons.Get("home")</span>
+            <span>HomeHub</span>
+        </a>
+
+        <nav class="side-nav">
+            <div class="nav-section">Přehled</div>
+            <a class="side-link @Active("Home")" asp-controller="Home" asp-action="Index">@Icons.Get("dashboard") Dashboard</a>
+
+            <div class="nav-section">Infrastruktura</div>
+            <a class="side-link @Active("Devices")" asp-controller="Devices" asp-action="Index">@Icons.Get("computer") Zařízení</a>
+
+            <div class="nav-section">3D tisk</div>
+            <a class="side-link @Active("Printer")" asp-controller="Printer" asp-action="Index">@Icons.Get("printer") Tiskárna</a>
+            <a class="side-link @Active("Models3D")" asp-controller="Models3D" asp-action="Index">@Icons.Get("cube") 3D modely</a>
+            <a class="side-link @Active("Filaments")" asp-controller="Filaments" asp-action="Index">@Icons.Get("spool") Filamenty</a>
+
+            <div class="nav-section">Data</div>
+            <a class="side-link @Active("Files")" asp-controller="Files" asp-action="Index">@Icons.Get("folder") Soubory</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="dot online"></span> Server běží
+            <div class="text-muted small">v0.1 · @DateTime.Now.Year</div>
+        </div>
+    </aside>
+
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-icon d-lg-none" type="button" data-sidebar-toggle aria-label="Menu">@Icons.Get("menu")</button>
+            <div class="topbar-title">
+                @if (ViewData["Breadcrumb"] is string crumb)
+                {
+                    <span class="text-muted">@crumb /</span>
+                }
+                <h1>@ViewData["Title"]</h1>
+            </div>
+            <div class="topbar-actions">
+                @await RenderSectionAsync("Actions", required: false)
+            </div>
+        </header>
+
+        <main role="main" class="content">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @success
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

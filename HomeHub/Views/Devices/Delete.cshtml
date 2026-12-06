@@ -1,0 +1,30 @@
+@model Device
+@{
+    ViewData["Title"] = "Smazat zařízení";
+    ViewData["Breadcrumb"] = "Zařízení";
+}
+
+<div class="hh-card" style="max-width:600px">
+    <div class="hh-card-header"><h2 class="text-danger">@Icons.Get("trash") Trvale smazat „@Model.Name“?</h2></div>
+    <p class="text-muted">
+        Smaže se zařízení, jeho agent, komponenty a <strong>veškerá historie měření a kontrol</strong>.
+        Tuto akci nejde vrátit.
+    </p>
+    @if (Model.IsEnabled)
+    {
+        <p class="text-muted">
+            Pokud chceš zařízení jen skrýt a historii zachovat, použij místo toho
+            <strong>deaktivaci</strong> v detailu zařízení.
+        </p>
+    }
+    <dl class="kv mb-4">
+        <dt>Typ</dt><dd>@Model.DeviceType.GetDisplayName()</dd>
+        <dt>Hostname</dt><dd>@(Model.Hostname ?? "—")</dd>
+        <dt>IP adresa</dt><dd>@(Model.IpAddress ?? "—")</dd>
+        <dt>Přidáno</dt><dd>@Model.CreatedAtUtc.ToLocalString()</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">@Icons.Get("trash") Smazat trvale</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Zrušit</a>
+    </form>
+</div>

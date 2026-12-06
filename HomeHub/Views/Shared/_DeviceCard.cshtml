@@ -1,0 +1,59 @@
+@model DeviceSummary
+@{
+    var d = Model.Device;
+    var s = Model.Snapshot;
+    var offline = Model.Status is not (DeviceStatus.Online or DeviceStatus.Stale);
+}
+<a class="hh-card device-card @(offline ? "is-offline" : "")" asp-controller="Devices" asp-action="Details" asp-route-id="@d.Id">
+    <div class="device-head">
+        <div class="os-icon">@Icons.Get(d.IconName(Model.Agent), "icon icon-lg")</div>
+        <div class="flex-grow-1 min-w-0">
+            <div class="device-name">@d.Name</div>
+            <div class="device-sub">
+                @if (d.Hostname is null && d.IpAddress is null)
+                {
+                    @d.DeviceType.GetDisplayName()
+                }
+                else
+                {
+                    @(d.Hostname ?? "—") <text>·</text> @(d.IpAddress ?? "bez IP")
+                }
+            </div>
+        </div>
+        <partial name="_StatusBadge" model="Model.Status"/>
+    </div>
+
+    @if (s is not null && s.HasAnyValue)
+    {
+        <div class="meters">
+            @if (s.CpuUsagePercent is double cpu)
+            {
+                <partial name="_Meter" model="@(("CPU", cpu, ""))"/>
+            }
+            @if (s.MemoryUsagePercent is double ram)
+            {
+                <partial name="_Meter" model="@(("RAM", ram, $"{DisplayExtensions.FormatBytes(s.MemoryUsedBytes)} / {DisplayExtensions.FormatBytes(s.MemoryTotalBytes)}"))"/>
+            }
+            @if (s.DiskUsagePercent is double disk)
+            {
+                <partial name="_Meter" model="@(("Disk", disk, $"{DisplayExtensions.FormatBytes(s.DiskUsedBytes)} / {DisplayExtensions.FormatBytes(s.DiskTotalBytes)}"))"/>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="placeholder-box" style="min-height:96px">
+            @(Model.Status switch
+            {
+                DeviceStatus.NoAgent => "Zařízení nemá agenta",
+                DeviceStatus.Pending => "Agent se zatím nepřipojil",
+                _ => "Žádná naměřená data"
+            })
+        </div>
+    }
+
+    <div class="device-foot">
+        <span>@d.DeviceType.GetDisplayName()@(d.Location is null ? "" : $" · {d.Location}")</span>
+        <span title="@Model.Agent?.LastHeartbeatAtUtc.ToLocalString()">@Icons.Get("clock") @(Model.Agent is null ? "—" : Model.Agent.LastHeartbeatAtUtc.ToRelativeTime())</span>
+    </div>
+</a>

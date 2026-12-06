@@ -1,0 +1,100 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@section Actions {
+    <a class="btn btn-primary" asp-controller="Devices" asp-action="Create">@Icons.Get("plus") Přidat zařízení</a>
+}
+
+@* Stránka se sama obnovuje. *@
+<div data-auto-refresh="30"></div>
+
+<!-- Souhrnné statistiky -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="hh-card stat">
+            <div class="stat-icon accent">@Icons.Get("computer", "icon icon-lg")</div>
+            <div><div class="stat-value">@Model.TotalCount</div><div class="stat-label">Aktivní zařízení</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="hh-card stat">
+            <div class="stat-icon online">@Icons.Get("check", "icon icon-lg")</div>
+            <div><div class="stat-value">@Model.OnlineCount</div><div class="stat-label">Online</div></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="hh-card stat">
+            <div class="stat-icon @(Model.ProblemCount > 0 ? "offline" : "")">@Icons.Get("info", "icon icon-lg")</div>
+            <div>
+                <div class="stat-value">@Model.ProblemCount</div>
+                <div class="stat-label">Offline / nereaguje</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="hh-card stat">
+            <div class="stat-icon">@Icons.Get("cpu", "icon icon-lg")</div>
+            <div>
+                <div class="stat-value">@(Model.AverageCpu is double cpu ? $"{cpu:0} %" : "—")</div>
+                <div class="stat-label">Průměrné vytížení CPU</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Zařízení -->
+    <div class="col-12 col-xxl-8">
+        <div class="hh-card-header">
+            <h2>@Icons.Get("computer") Zařízení</h2>
+            <a asp-controller="Devices" asp-action="Index" class="small">Zobrazit vše →</a>
+        </div>
+
+        @if (Model.Devices.Count == 0)
+        {
+            <div class="hh-card empty-state">
+                @Icons.Get("computer")
+                <p>Zatím tu nejsou žádná zařízení.</p>
+                <a class="btn btn-primary" asp-controller="Devices" asp-action="Create">@Icons.Get("plus") Přidat první zařízení</a>
+            </div>
+        }
+        else
+        {
+            <div class="device-grid">
+                @foreach (var device in Model.Devices)
+                {
+                    <partial name="_DeviceCard" model="device"/>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Pravý sloupec: 3D tisk -->
+    <div class="col-12 col-xxl-4">
+        <div class="hh-card-header">
+            <h2>@Icons.Get("printer") 3D tiskárna</h2>
+            <a asp-controller="Printer" asp-action="Index" class="small">Detail →</a>
+        </div>
+        <div class="hh-card mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="progress-ring" style="--p:0"><div>—</div></div>
+                <div class="small">
+                    <div class="text-muted">Stav</div>
+                    <div class="mb-2 fw-semibold">Nepřipojeno</div>
+                    <div class="text-muted">Tryska / podložka</div>
+                    <div>— °C / — °C</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hh-card-header">
+            <h2>@Icons.Get("spool") Filamenty</h2>
+            <a asp-controller="Filaments" asp-action="Index" class="small">Sklad →</a>
+        </div>
+        <div class="hh-card">
+            <div class="placeholder-box">Docházející filamenty</div>
+        </div>
+    </div>
+</div>

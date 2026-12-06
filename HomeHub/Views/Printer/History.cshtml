@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Historie tisků";
+    ViewData["Breadcrumb"] = "3D tiskárna";
+    var rows = new[]
+    {
+        ("drzak_sluchatek_v3.gcode", "PLA Galaxy Black", "3 h 35 min", "42 g", true),
+        ("kryt_rpi5.gcode", "PETG Transparent", "1 h 52 min", "28 g", true),
+        ("benchy.gcode", "PLA Red", "0 h 41 min", "11 g", false),
+    };
+}
+
+@section Actions {
+    <a class="btn btn-outline-secondary" asp-action="Index">@Icons.Get("arrow-left") Zpět</a>
+}
+
+<div class="filter-bar">
+    <input type="search" class="form-control" placeholder="Hledat soubor…" disabled/>
+    <select class="form-select" disabled><option>Všechny výsledky</option></select>
+    <select class="form-select" disabled><option>Všechny filamenty</option></select>
+</div>
+
+<div class="hh-card p-0">
+    <div class="table-responsive">
+        <table class="table hh-table">
+            <thead>
+            <tr><th class="ps-4">Soubor</th><th>Filament</th><th>Doba tisku</th><th>Spotřeba</th><th>Výsledek</th><th class="pe-4">Datum</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in rows)
+            {
+                <tr>
+                    <td class="ps-4 fw-semibold">@r.Item1</td>
+                    <td>@r.Item2</td>
+                    <td>@r.Item3</td>
+                    <td>@r.Item4</td>
+                    <td>
+                        @if (r.Item5)
+                        {
+                            <span class="status-badge online">Dokončeno</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge offline">Zrušeno</span>
+                        }
+                    </td>
+                    <td class="pe-4 text-muted">—</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

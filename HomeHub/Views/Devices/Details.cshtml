@@ -1,0 +1,260 @@
+@model DeviceDetailsViewModel
+@using System.Globalization
+@{
+    var d = Model.Device;
+    var a = Model.Agent;
+    var s = Model.Snapshot;
+    ViewData["Title"] = d.Name;
+    ViewData["Breadcrumb"] = "Zařízení";
+
+    // Jednoduchý graf (SVG polyline) vykreslený na serveru – bez JS knihoven.
+    const double w = 600, h = 180;
+    string Points(Func<UsagePoint, double?> value)
+    {
+        var list = Model.UsageHistory;
+        if (list.Count < 2) return "";
+        var step = w / (list.Count - 1);
+        return string.Join(" ", list
+            .Select((x, i) => (i, v: value(x)))
+            .Where(p => p.v.HasValue)
+            .Select(p => $"{(p.i * step).ToString("0.#", CultureInfo.InvariantCulture)},{(h - Math.Clamp(p.v!.Value, 0, 100) / 100 * h).ToString("0.#", CultureInfo.InvariantCulture)}"));
+    }
+    var serverUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+
+@section Actions {
+    <a class="btn btn-outline-secondary" asp-action="Index">@Icons.Get("arrow-left") Zpět</a>
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@d.Id">@Icons.Get("edit") Upravit</a>
+}
+
+@if (Model.Status == DeviceStatus.Online)
+{
+    <div data-auto-refresh="@Model.HeartbeatIntervalSeconds"></div>
+}
+
+@if (!d.IsEnabled)
+{
+    <div class="alert alert-secondary d-flex align-items-center gap-3">
+        @Icons.Get("power")
+        <span class="flex-grow-1">Zařízení je deaktivované. Agent se nemůže připojit a zařízení se nezobrazuje na dashboardu.</span>
+        <form asp-action="SetEnabled" asp-route-id="@d.Id" asp-route-enabled="true" method="post">
+            <button class="btn btn-sm btn-primary" type="submit">Aktivovat</button>
+        </form>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Levý sloupec: aktuální stav, graf, komponenty -->
+    <div class="col-12 col-xl-8">
+        <div class="hh-card mb-4">
+            <div class="device-head mb-4">
+                <div class="os-icon">@Icons.Get(d.IconName(a), "icon icon-lg")</div>
+                <div class="flex-grow-1">
+                    <div class="device-name fs-5">@d.Name</div>
+                    <div class="device-sub">@(a?.OperatingSystem ?? d.DeviceType.GetDisplayName())</div>
+                </div>
+                <partial name="_StatusBadge" model="Model.Status"/>
+            </div>
+
+            @if (s is not null && s.HasAnyValue)
+            {
+                <div class="row g-4 meters">
+                    <div class="col-md-4">
+                        @if (s.CpuUsagePercent is double cpu)
+                        {
+                            <partial name="_Meter" model="@(("CPU", cpu, ""))"/>
+                        }
+                    </div>
+                    <div class="col-md-4">
+                        @if (s.MemoryUsagePercent is double ram)
+                        {
+                            <partial name="_Meter" model="@(("RAM", ram, $"{DisplayExtensions.FormatBytes(s.MemoryUsedBytes)} / {DisplayExtensions.FormatBytes(s.MemoryTotalBytes)}"))"/>
+                        }
+                    </div>
+                    <div class="col-md-4">
+                        @if (s.DiskUsagePercent is double disk)
+                        {
+                            <partial name="_Meter" model="@(("Disk", disk, $"{DisplayExtensions.FormatBytes(s.DiskUsedBytes)} / {DisplayExtensions.FormatBytes(s.DiskTotalBytes)}"))"/>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state py-4">
+                    @Icons.Get("info")
+                    <p class="mb-0">
+                        @(a is null
+                            ? "Zařízení nemá agenta, takže o něm nejsou žádná naměřená data."
+                            : "Agent zatím neposlal žádná data. Postup připojení je vpravo.")
+                    </p>
+                </div>
+            }
+        </div>
+
+        @if (a is not null)
+        {
+            <div class="hh-card mb-4">
+                <div class="hh-card-header">
+                    <h2>@Icons.Get("history") Historie vytížení (30 min)</h2>
+                    <div class="chart-legend">
+                        <span style="color:var(--hh-accent)">CPU</span>
+                        <span style="color:var(--hh-online)">RAM</span>
+                    </div>
+                </div>
+                @if (Model.UsageHistory.Count >= 2)
+                {
+                    <div class="chart-box">
+                        <svg viewBox="0 0 @w @h" preserveAspectRatio="none" role="img" aria-label="Graf vytížení CPU a RAM">
+                            @foreach (var y in new[] { 0.25, 0.5, 0.75 })
+                            {
+                                <line x1="0" x2="@w" y1="@((h * y).ToString(CultureInfo.InvariantCulture))" y2="@((h * y).ToString(CultureInfo.InvariantCulture))" stroke="#2a3039" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+                            }
+                            <polyline points="@Points(x => x.MemoryPercent)" fill="none" stroke="#3ecf8e" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                            <polyline points="@Points(x => x.CpuPercent)" fill="none" stroke="#4f8cff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                        </svg>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mt-2">
+                        <span>@Model.UsageHistory[0].TimestampUtc.ToLocalString()</span>
+                        <span>@Model.UsageHistory.Count záznamů</span>
+                        <span>@Model.UsageHistory[^1].TimestampUtc.ToLocalString()</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="placeholder-box">Zatím málo dat pro graf</div>
+                }
+            </div>
+        }
+
+        @if (Model.Components.Count > 0)
+        {
+            <div class="hh-card p-0">
+                <div class="hh-card-header px-4 pt-4"><h2>@Icons.Get("cpu") Komponenty</h2></div>
+                <div class="table-responsive">
+                    <table class="table hh-table component-tree">
+                        <thead>
+                        <tr><th class="ps-4">Název</th><th>Typ</th><th>Výrobce</th><th class="pe-4">Model</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var row in Model.Components)
+                        {
+                            var c = row.Component;
+                            <tr>
+                                <td class="ps-4">
+                                    @if (row.Depth > 0)
+                                    {
+                                        <span class="tree-indent" style="width:@(row.Depth * 18)px">└</span>
+                                    }
+                                    @c.Name
+                                </td>
+                                <td>@c.ComponentType.GetDisplayName()</td>
+                                <td>@(c.Manufacturer ?? "—")</td>
+                                <td class="pe-4">@(c.Model ?? "—")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pravý sloupec: info, agent, správa -->
+    <div class="col-12 col-xl-4">
+        <div class="hh-card mb-4">
+            <div class="hh-card-header"><h2>@Icons.Get("info") Informace</h2></div>
+            <dl class="kv">
+                <dt>Typ</dt><dd>@d.DeviceType.GetDisplayName()</dd>
+                @if (d.Location is not null)
+                {
+                    <dt>Umístění</dt><dd>@d.Location</dd>
+                }
+                <dt>Hostname</dt><dd>@(d.Hostname ?? "—")</dd>
+                <dt>IP adresa</dt><dd><code>@(d.IpAddress ?? "—")</code></dd>
+                <dt>MAC adresa</dt><dd><code>@(d.MacAddress ?? "—")</code></dd>
+                @if (a is not null)
+                {
+                    <dt>Systém</dt><dd>@(a.OperatingSystem ?? "—")</dd>
+                    <dt>Architektura</dt><dd>@(a.Architecture ?? "—")</dd>
+                    <dt>Uptime</dt><dd>@(s?.UptimeSeconds is long up ? DisplayExtensions.FormatUptime(up) : "—")</dd>
+                    <dt>Verze agenta</dt><dd>@(a.Version ?? "—")</dd>
+                    <dt>Naposledy</dt><dd>@a.LastHeartbeatAtUtc.ToLocalString() <span class="text-muted">(@a.LastHeartbeatAtUtc.ToRelativeTime())</span></dd>
+                }
+                <dt>Přidáno</dt><dd>@d.CreatedAtUtc.ToLocalString()</dd>
+                <dt>Upraveno</dt><dd>@d.UpdatedAtUtc.ToLocalString()</dd>
+                @if (!string.IsNullOrEmpty(d.Description))
+                {
+                    <dt>Poznámka</dt><dd>@d.Description</dd>
+                }
+            </dl>
+        </div>
+
+        <div class="hh-card mb-4">
+            <div class="hh-card-header"><h2>@Icons.Get("key") Agent</h2></div>
+
+            @if (Model.NewApiKey is not null)
+            {
+                <p class="small text-muted mb-2">Nový API klíč pro agenta:</p>
+                <div class="d-flex gap-2 align-items-stretch mb-2">
+                    <div id="apiKey" class="api-key">@Model.NewApiKey</div>
+                    <button type="button" class="btn btn-outline-secondary" data-copy="#apiKey" title="Kopírovat">@Icons.Get("copy")</button>
+                </div>
+                <div class="alert alert-warning small py-2">
+                    Klíč si hned ulož. V databázi je uložený jen jeho hash, takže ho už znovu zobrazit nepůjde.
+                </div>
+            }
+
+            @if (a is null)
+            {
+                <p class="small text-muted">
+                    Zařízení zatím nemá agenta. Vytvoř ho, pokud na zařízení poběží HomeHub Agent
+                    (počítače a servery). U routeru nebo NAS bez agenta to není potřeba.
+                </p>
+                <form asp-action="GenerateAgentKey" asp-route-id="@d.Id" method="post">
+                    <button class="btn btn-sm btn-primary" type="submit">@Icons.Get("key") Vytvořit agenta a API klíč</button>
+                </form>
+            }
+            else
+            {
+                <dl class="kv mb-3">
+                    <dt>Agent ID</dt><dd><code class="small">@a.AgentIdentifier</code></dd>
+                    <dt>Registrován</dt><dd>@a.RegisteredAtUtc.ToLocalString()</dd>
+                </dl>
+                <p class="small text-muted">Agent se autentizuje API klíčem v hlavičce <code>X-Api-Key</code>.</p>
+                <form asp-action="GenerateAgentKey" asp-route-id="@d.Id" method="post"
+                      onsubmit="return confirm('Opravdu vygenerovat nový klíč? Stávající agent přestane fungovat, dokud mu nezadáš nový.')">
+                    <button class="btn btn-sm btn-outline-warning" type="submit">@Icons.Get("key") Vygenerovat nový klíč</button>
+                </form>
+
+                <details class="mt-3">
+                    <summary class="small">Test přes curl</summary>
+                    <code class="snippet mt-2">curl -X POST @serverUrl/api/agent/heartbeat \
+  -H "X-Api-Key: &lt;klíč&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"version":"0.1.0","operatingSystem":"Linux",
+       "metrics":[
+         {"key":"cpu.usage","value":12.5},
+         {"key":"memory.used","value":4294967296},
+         {"key":"memory.total","value":17179869184}]}'</code>
+                </details>
+            }
+        </div>
+
+        <div class="hh-card">
+            <div class="hh-card-header"><h2>@Icons.Get("power") Správa</h2></div>
+            @if (d.IsEnabled)
+            {
+                <p class="small text-muted">
+                    Deaktivované zařízení zůstane v databázi i s historií, ale agent se nepřipojí
+                    a zařízení zmizí z dashboardu.
+                </p>
+                <form asp-action="SetEnabled" asp-route-id="@d.Id" asp-route-enabled="false" method="post" class="mb-3">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">@Icons.Get("power") Deaktivovat</button>
+                </form>
+            }
+            <p class="small text-muted mb-2">Trvalé smazání odstraní zařízení včetně veškeré historie.</p>
+            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@d.Id">@Icons.Get("trash") Smazat trvale</a>
+        </div>
+    </div>
+</div>

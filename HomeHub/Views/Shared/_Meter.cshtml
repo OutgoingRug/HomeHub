@@ -1,0 +1,11 @@
+@* Progress bar se štítkem. Model: (popisek, procenta, text vpravo) *@
+@model (string Label, double Percent, string Detail)
+<div class="meter">
+    <div class="meter-label">
+        <span>@Model.Label</span>
+        <span><strong>@Model.Percent.ToString("0")&nbsp;%</strong> @if (!string.IsNullOrEmpty(Model.Detail)) { <text>· @Model.Detail</text> }</span>
+    </div>
+    <div class="meter-bar" role="progressbar" aria-valuenow="@Model.Percent.ToString("0")" aria-valuemin="0" aria-valuemax="100" aria-label="@Model.Label">
+        <div class="meter-fill @DisplayExtensions.LoadLevel(Model.Percent)" style="width:@Math.Clamp(Model.Percent, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+    </div>
+</div>

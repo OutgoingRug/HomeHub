@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Filamenty";
+    var spools = new[]
+    {
+        ("Prusament", "PLA", "Galaxy Black", "#1f1f2b", 640, 1000),
+        ("Prusament", "PETG", "Transparent", "#cfe8ff", 210, 1000),
+        ("Spectrum", "PLA", "Signal Red", "#d62828", 870, 1000),
+        ("Fiberlogy", "ASA", "White", "#f2f2f2", 95, 750),
+    };
+}
+
+@section Actions {
+    <button class="btn btn-primary" disabled>@Icons.Get("plus") Přidat cívku</button>
+}
+
+<div class="hh-card p-0">
+    <div class="table-responsive">
+        <table class="table hh-table">
+            <thead>
+            <tr><th class="ps-4">Barva</th><th>Výrobce</th><th>Materiál</th><th>Zbývá</th><th class="pe-4"></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var s in spools)
+            {
+                var pct = s.Item5 * 100.0 / s.Item6;
+                <tr>
+                    <td class="ps-4"><span class="swatch" style="background:@s.Item4"></span>@s.Item3</td>
+                    <td>@s.Item1</td>
+                    <td><span class="status-badge">@s.Item2</span></td>
+                    <td class="text-nowrap" style="min-width:220px">
+                        <span class="meter-bar mini-bar" style="width:120px"><span class="meter-fill d-block @(pct < 15 ? "danger" : pct < 30 ? "warning" : "ok")" style="width:@pct.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></span></span>
+                        @s.Item5 g / @s.Item6 g
+                    </td>
+                    <td class="pe-4 text-end"><button class="btn btn-sm btn-icon" disabled>@Icons.Get("edit")</button></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

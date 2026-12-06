@@ -1,0 +1,107 @@
+@model DeviceIndexViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Zařízení";
+    var filtered = !string.IsNullOrEmpty(Model.Search) || Model.StatusFilter != null || Model.TypeFilter != null;
+}
+
+@section Actions {
+    <a class="btn btn-primary" asp-action="Create">@Icons.Get("plus") Přidat zařízení</a>
+}
+
+<form method="get" class="filter-bar" role="search">
+    <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Hledat název, hostname, IP, umístění…" aria-label="Hledat"/>
+    <select name="status" class="form-select" aria-label="Stav" onchange="this.form.submit()">
+        <option value="">Všechny stavy</option>
+        @foreach (var s in Enum.GetValues<DeviceStatus>())
+        {
+            <option value="@s" selected="@(Model.StatusFilter == s)">@s.GetDisplayName()</option>
+        }
+    </select>
+    <select name="type" class="form-select" aria-label="Typ zařízení" onchange="this.form.submit()">
+        <option value="">Všechny typy</option>
+        @foreach (var t in Enum.GetValues<DeviceType>())
+        {
+            <option value="@t" selected="@(Model.TypeFilter == t)">@t.GetDisplayName()</option>
+        }
+    </select>
+    <div class="form-check align-self-center ms-1">
+        <input class="form-check-input" type="checkbox" name="showDisabled" value="true" id="showDisabled"
+               checked="@Model.ShowDisabled" onchange="this.form.submit()"/>
+        <label class="form-check-label" for="showDisabled">Zobrazit deaktivovaná</label>
+    </div>
+    <button class="btn btn-outline-secondary" type="submit">@Icons.Get("search") Hledat</button>
+    @if (filtered || Model.ShowDisabled)
+    {
+        <a class="btn btn-link" asp-action="Index">Zrušit filtr</a>
+    }
+</form>
+
+<div class="hh-card p-0">
+    @if (Model.Devices.Count == 0)
+    {
+        <div class="empty-state">
+            @Icons.Get("computer")
+            <p>@(filtered ? "Žádné zařízení neodpovídá filtru." : "Zatím tu nejsou žádná zařízení.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table hh-table">
+                <thead>
+                <tr>
+                    <th class="ps-4">Zařízení</th>
+                    <th>Stav</th>
+                    <th>Typ</th>
+                    <th>IP adresa</th>
+                    <th>CPU</th>
+                    <th>RAM</th>
+                    <th>Disk</th>
+                    <th>Naposledy</th>
+                    <th class="pe-4"></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Devices)
+                {
+                    var d = item.Device;
+                    var snap = item.Snapshot;
+                    <tr class="@(d.IsEnabled ? "" : "is-disabled")">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="os-icon" style="width:32px;height:32px">@Icons.Get(d.IconName(item.Agent))</span>
+                                <div>
+                                    <a class="row-link" asp-action="Details" asp-route-id="@d.Id">@d.Name</a>
+                                    <div class="device-sub">@(d.Hostname ?? d.Location ?? "—")</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><partial name="_StatusBadge" model="item.Status"/></td>
+                        <td>@d.DeviceType.GetDisplayName()</td>
+                        <td><code>@(d.IpAddress ?? "—")</code></td>
+                        @foreach (var pct in new[] { snap?.CpuUsagePercent, snap?.MemoryUsagePercent, snap?.DiskUsagePercent })
+                        {
+                            if (pct is double value)
+                            {
+                                <td class="text-nowrap">
+                                    <span class="meter-bar mini-bar"><span class="meter-fill d-block @DisplayExtensions.LoadLevel(value)" style="width:@Math.Clamp(value, 0, 100).ToString("0", CultureInfo.InvariantCulture)%"></span></span>
+                                    @value.ToString("0") %
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="text-muted">—</td>
+                            }
+                        }
+                        <td class="text-nowrap" title="@item.Agent?.LastHeartbeatAtUtc.ToLocalString()">@(item.Agent is null ? "—" : item.Agent.LastHeartbeatAtUtc.ToRelativeTime())</td>
+                        <td class="pe-4 text-end text-nowrap">
+                            <a class="btn btn-sm btn-icon" asp-action="Edit" asp-route-id="@d.Id" title="Upravit">@Icons.Get("edit")</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

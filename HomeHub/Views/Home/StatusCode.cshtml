@@ -1,0 +1,10 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Stránka nenalezena" : $"Chyba {Model}";
+}
+
+<div class="hh-card empty-state">
+    <div class="display-4 fw-bold mb-2">@Model</div>
+    <p>@(Model == 404 ? "Tahle stránka (nebo zařízení) neexistuje." : "Požadavek se nepodařilo zpracovat.")</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Zpět na dashboard</a>
+</div>

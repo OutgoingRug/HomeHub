@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Soubory";
+}
+
+@section Actions {
+    <button class="btn btn-primary" disabled>@Icons.Get("upload") Nahrát soubor</button>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-3">
+        <div class="hh-card">
+            <div class="hh-card-header"><h2>@Icons.Get("folder") Složky</h2></div>
+            <nav class="side-nav">
+                <a class="side-link active" href="#">@Icons.Get("folder") Vše</a>
+                <a class="side-link" href="#">@Icons.Get("cube") Modely</a>
+                <a class="side-link" href="#">@Icons.Get("printer") G-code</a>
+                <a class="side-link" href="#">@Icons.Get("folder") Ostatní</a>
+            </nav>
+        </div>
+    </div>
+    <div class="col-12 col-lg-9">
+        <div class="hh-card mb-4">
+            <div class="placeholder-box" style="min-height:120px">
+                <div class="text-center">@Icons.Get("upload", "icon icon-lg")<br/>Přetáhni soubory sem</div>
+            </div>
+        </div>
+        <div class="hh-card p-0">
+            <table class="table hh-table">
+                <thead><tr><th class="ps-4">Název</th><th>Typ</th><th>Velikost</th><th class="pe-4">Nahráno</th></tr></thead>
+                <tbody>
+                <tr><td class="ps-4" colspan="4"><div class="empty-state py-4">Zatím žádné soubory</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
