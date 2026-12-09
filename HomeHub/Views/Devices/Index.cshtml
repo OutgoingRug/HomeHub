@@ -9,6 +9,69 @@
     <a class="btn btn-primary" asp-action="Create">@Icons.Get("plus") Přidat zařízení</a>
 }
 
+@if (Model.PendingEnrollments.Count > 0)
+{
+    <div class="hh-card mb-4 border border-warning">
+        <div class="hh-card-header">
+            <h2>@Icons.Get("sparkles") Nové počítače čekají na schválení</h2>
+        </div>
+        <p class="small text-muted mb-3">
+            Agent na těchto počítačích našel HomeHub v síti a chce se připojit. Po schválení se vytvoří zařízení
+            a agent začne posílat data. Schvaluj jen počítače, které znáš.
+        </p>
+        <div class="table-responsive">
+            <table class="table hh-table mb-0">
+                <thead>
+                <tr>
+                    <th>Hostname</th>
+                    <th>Systém</th>
+                    <th>IP adresa</th>
+                    <th>Agent</th>
+                    <th>Hlásí se od</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var e in Model.PendingEnrollments)
+                {
+                    <tr>
+                        <td><strong>@e.Hostname</strong></td>
+                        <td>@(e.OperatingSystem ?? "—") @(e.Architecture is null ? "" : $"({e.Architecture})")</td>
+                        <td><code>@(e.IpAddress ?? "—")</code></td>
+                        <td>@(e.Version ?? "—")</td>
+                        <td class="text-nowrap" title="@(((DateTime?)e.FirstSeenUtc).ToLocalString())">@(((DateTime?)e.FirstSeenUtc).ToRelativeTime())</td>
+                        <td class="text-end">
+                            @{ var sameHost = Model.EnrollmentMatches.TryGetValue(e.Id, out var m) ? m : Array.Empty<Device>(); }
+                            <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                @foreach (var existing in sameHost)
+                                {
+                                    <form asp-action="ApproveEnrollment" asp-route-id="@e.Id" asp-route-deviceId="@existing.Id" method="post"
+                                          onsubmit="this.querySelector('button').disabled = true">
+                                        <button class="btn btn-sm btn-primary" type="submit" title="Přeinstalovaný agent nebo nový klíč – historie zůstane">
+                                            @Icons.Get("check") Připojit k „@existing.Name“
+                                        </button>
+                                    </form>
+                                }
+                                <form asp-action="ApproveEnrollment" asp-route-id="@e.Id" method="post"
+                                      onsubmit="this.querySelector('button').disabled = true">
+                                    <button class="btn btn-sm @(sameHost.Count > 0 ? "btn-outline-secondary" : "btn-primary")" type="submit">
+                                        @Icons.Get("plus") @(sameHost.Count > 0 ? "Jako nové zařízení" : "Schválit")
+                                    </button>
+                                </form>
+                                <form asp-action="RejectEnrollment" asp-route-id="@e.Id" method="post"
+                                      onsubmit="return confirm('Odmítnout počítač @e.Hostname?')">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Odmítnout</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
 <form method="get" class="filter-bar" role="search">
     <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Hledat název, hostname, IP, umístění…" aria-label="Hledat"/>
     <select name="status" class="form-select" aria-label="Stav" onchange="this.form.submit()">
@@ -43,6 +106,12 @@
         <div class="empty-state">
             @Icons.Get("computer")
             <p>@(filtered ? "Žádné zařízení neodpovídá filtru." : "Zatím tu nejsou žádná zařízení.")</p>
+            @if (!filtered)
+            {
+                <p class="small text-muted">
+                    Spusť HomeHub Agenta na počítači v domácí síti – sám najde server a objeví se tady ke schválení.
+                </p>
+            }
         </div>
     }
     else
@@ -105,3 +174,20 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        // Když se v síti objeví nový agent (nebo registrace zmizí), stránka se sama obnoví.
+        (() => {
+            const known = @(Json.Serialize(Model.PendingEnrollments.Select(e => e.Id))).join(",");
+            setInterval(async () => {
+                try {
+                    const res = await fetch("@Url.Action("PendingEnrollments")", { cache: "no-store" });
+                    if (!res.ok) return;
+                    const ids = (await res.json()).join(",");
+                    if (ids !== known && !document.querySelector("form :focus")) location.reload();
+                } catch { /* server je zrovna nedostupný */ }
+            }, 4000);
+        })();
+    </script>
+}

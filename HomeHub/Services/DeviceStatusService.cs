@@ -10,12 +10,15 @@ namespace HomeHub.Services;
 /// </summary>
 public class DeviceStatusService
 {
-    private readonly DeviceMonitoringOptions _options;
+    private readonly IOptionsMonitor<DeviceMonitoringOptions> _optionsMonitor;
+
+    /// <summary>Aktuální nastavení – změny ze stránky Nastavení se projeví hned.</summary>
+    private DeviceMonitoringOptions _options => _optionsMonitor.CurrentValue;
     private readonly TimeProvider _time;
 
-    public DeviceStatusService(IOptions<DeviceMonitoringOptions> options, TimeProvider time)
+    public DeviceStatusService(IOptionsMonitor<DeviceMonitoringOptions> options, TimeProvider time)
     {
-        _options = options.Value;
+        _optionsMonitor = options;
         _time = time;
     }
 

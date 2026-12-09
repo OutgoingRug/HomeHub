@@ -8,6 +8,15 @@ using Microsoft.Extensions.Options;
 
 namespace HomeHub.Services;
 
+/// <summary>API klíč posílají dva různé počítače současně.</summary>
+public class ApiKeyInUseException(string ownerHostname, string otherHostname) : Exception(
+    $"Tento API klíč právě používá jiný počítač ({ownerHostname}). Každý počítač potřebuje vlastní klíč – " +
+    "smaž na tomto počítači appsettings.Local.json a spusť agenta znovu, nebo použij příkaz „setup“.")
+{
+    public string OwnerHostname { get; } = ownerHostname;
+    public string OtherHostname { get; } = otherHostname;
+}
+
 public enum HeartbeatResult
 {
     Ok,
@@ -24,13 +33,16 @@ public class AgentHeartbeatService
     private const decimal MaxNumericValue = 9_999_999_999_999_999m; // decimal(20,4) → 16 číslic před čárkou
 
     private readonly HomeHubDbContext _db;
-    private readonly DeviceMonitoringOptions _options;
+    private readonly IOptionsMonitor<DeviceMonitoringOptions> _optionsMonitor;
+
+    /// <summary>Aktuální nastavení – změny ze stránky Nastavení se projeví hned.</summary>
+    private DeviceMonitoringOptions _options => _optionsMonitor.CurrentValue;
     private readonly ILogger<AgentHeartbeatService> _logger;
 
-    public AgentHeartbeatService(HomeHubDbContext db, IOptions<DeviceMonitoringOptions> options, ILogger<AgentHeartbeatService> logger)
+    public AgentHeartbeatService(HomeHubDbContext db, IOptionsMonitor<DeviceMonitoringOptions> options, ILogger<AgentHeartbeatService> logger)
     {
         _db = db;
-        _options = options.Value;
+        _optionsMonitor = options;
         _logger = logger;
     }
 
@@ -53,6 +65,19 @@ public class AgentHeartbeatService
         var now = DateTime.UtcNow;
         var warnings = new List<string>();
         var device = agent.Device;
+
+        // --- Stejný klíč na dvou počítačích (zkopírovaný appsettings.Local.json):
+        // přijímat data jen od počítače, který se hlásil naposledy. Jinak by si navzájem
+        // přepisovaly komponenty a mazaly historii. Když se původní počítač neozve
+        // déle než OfflineAfterSeconds, bere se to jako přejmenování a nový hostname se přijme.
+        var reportedHost = Clean(request.Hostname);
+        if (reportedHost is not null && device.Hostname is not null
+            && !SameHost(reportedHost, device.Hostname)
+            && agent.LastHeartbeatAtUtc is { } lastHeartbeat
+            && now - lastHeartbeat < TimeSpan.FromSeconds(_options.OfflineAfterSeconds))
+        {
+            throw new ApiKeyInUseException(device.Hostname, reportedHost);
+        }
 
         // --- Agent a zařízení
         agent.LastHeartbeatAtUtc = now;
@@ -88,6 +113,11 @@ public class AgentHeartbeatService
             if (request.Components.Count > _options.MaxComponentsPerHeartbeat)
             {
                 warnings.Add($"Zpracováno jen prvních {_options.MaxComponentsPerHeartbeat} komponent.");
+            }
+            else
+            {
+                // Agent poslal celý seznam – co v něm chybí, už na počítači není.
+                RemoveMissingComponents(request.Components, system, byIdentifier);
             }
         }
 
@@ -201,6 +231,44 @@ public class AgentHeartbeatService
         }
     }
 
+    /// <summary>
+    /// Smaže komponenty, které agent přestal hlásit (odpojený disk, vypnutá Wi-Fi, vyměněná grafika).
+    /// Jejich naměřené hodnoty se smažou s nimi (kaskáda v databázi).
+    /// Komponenta „system“ a komponenty bez identifikátoru (založené ručně) zůstávají.
+    /// </summary>
+    private void RemoveMissingComponents(List<AgentComponentDto> dtos, DeviceComponent system,
+        Dictionary<string, DeviceComponent> byIdentifier)
+    {
+        var reported = dtos
+            .Select(d => Clean(d.Identifier))
+            .OfType<string>()
+            .Select(id => Truncate(id, 255))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var missing = byIdentifier
+            .Where(kv => kv.Value != system && kv.Value.Id != 0 && !reported.Contains(kv.Key))
+            .ToList();
+        if (missing.Count == 0) return;
+
+        var missingIds = missing.Select(kv => kv.Value.Id).ToHashSet();
+
+        // Děti mazaných komponent přesunout pod system (cizí klíč na rodiče nemá kaskádu).
+        foreach (var child in byIdentifier.Values.Where(c => c.ParentComponentId is { } p && missingIds.Contains(p)
+                                                             && !missingIds.Contains(c.Id)))
+        {
+            child.ParentComponent = system;
+        }
+
+        foreach (var (identifier, component) in missing)
+        {
+            _db.DeviceComponents.Remove(component);
+            byIdentifier.Remove(identifier);
+        }
+
+        _logger.LogInformation("Zařízení {DeviceId}: odebráno {Count} komponent, které agent už nehlásí ({Names}).",
+            system.DeviceId, missing.Count, string.Join(", ", missing.Select(kv => kv.Value.Name)));
+    }
+
     /// <summary>Vznikl by cyklus, kdyby se <paramref name="parent"/> stal rodičem <paramref name="component"/>?</summary>
     private static bool CreatesCycle(DeviceComponent component, DeviceComponent parent)
     {
@@ -256,6 +324,10 @@ public class AgentHeartbeatService
                 return false;
         }
     }
+
+    /// <summary>„ondras-mbp.local“ a „Ondras-MBP“ je stejný počítač (macOS mění doménu podle sítě).</summary>
+    private static bool SameHost(string a, string b) =>
+        string.Equals(a.Split('.')[0], b.Split('.')[0], StringComparison.OrdinalIgnoreCase);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

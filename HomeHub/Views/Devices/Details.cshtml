@@ -58,20 +58,27 @@
 
             @if (s is not null && s.HasAnyValue)
             {
+                var meterColumn = s.GpuUsagePercent.HasValue ? "col-md-6 col-xxl-3" : "col-md-4";
                 <div class="row g-4 meters">
-                    <div class="col-md-4">
+                    <div class="@meterColumn">
                         @if (s.CpuUsagePercent is double cpu)
                         {
                             <partial name="_Meter" model="@(("CPU", cpu, ""))"/>
                         }
                     </div>
-                    <div class="col-md-4">
+                    <div class="@meterColumn">
                         @if (s.MemoryUsagePercent is double ram)
                         {
                             <partial name="_Meter" model="@(("RAM", ram, $"{DisplayExtensions.FormatBytes(s.MemoryUsedBytes)} / {DisplayExtensions.FormatBytes(s.MemoryTotalBytes)}"))"/>
                         }
                     </div>
-                    <div class="col-md-4">
+                    @if (s.GpuUsagePercent is double gpu)
+                    {
+                        <div class="@meterColumn">
+                            <partial name="_Meter" model="@(("GPU", gpu, s.GpuMemoryTotalBytes is null ? "" : $"VRAM {DisplayExtensions.FormatBytes(s.GpuMemoryUsedBytes)} / {DisplayExtensions.FormatBytes(s.GpuMemoryTotalBytes)}"))"/>
+                        </div>
+                    }
+                    <div class="@meterColumn">
                         @if (s.DiskUsagePercent is double disk)
                         {
                             <partial name="_Meter" model="@(("Disk", disk, $"{DisplayExtensions.FormatBytes(s.DiskUsedBytes)} / {DisplayExtensions.FormatBytes(s.DiskTotalBytes)}"))"/>
@@ -86,7 +93,7 @@
                     <p class="mb-0">
                         @(a is null
                             ? "Zařízení nemá agenta, takže o něm nejsou žádná naměřená data."
-                            : "Agent zatím neposlal žádná data. Postup připojení je vpravo.")
+                            : "Agent zatím neposlal žádná data. Klíč vlož do appsettings.Local.json agenta (viz vpravo).")
                     </p>
                 </div>
             }
@@ -130,11 +137,17 @@
         @if (Model.Components.Count > 0)
         {
             <div class="hh-card p-0">
-                <div class="hh-card-header px-4 pt-4"><h2>@Icons.Get("cpu") Komponenty</h2></div>
+                <div class="hh-card-header px-4 pt-4">
+                    <h2>@Icons.Get("cpu") Komponenty</h2>
+                    @if (Model.Status != DeviceStatus.Online && a?.LastHeartbeatAtUtc is not null)
+                    {
+                        <span class="small text-muted">Hodnoty z @a.LastHeartbeatAtUtc.ToLocalString()</span>
+                    }
+                </div>
                 <div class="table-responsive">
                     <table class="table hh-table component-tree">
                         <thead>
-                        <tr><th class="ps-4">Název</th><th>Typ</th><th>Výrobce</th><th class="pe-4">Model</th></tr>
+                        <tr><th class="ps-4">Název</th><th>Typ</th><th>Aktuálně</th><th>Výrobce</th><th class="pe-4">Model</th></tr>
                         </thead>
                         <tbody>
                         @foreach (var row in Model.Components)
@@ -149,6 +162,7 @@
                                     @c.Name
                                 </td>
                                 <td>@c.ComponentType.GetDisplayName()</td>
+                                <td class="small">@(Model.ComponentValues.TryGetValue(c.Id, out var values) && values.Length > 0 ? values : "—")</td>
                                 <td>@(c.Manufacturer ?? "—")</td>
                                 <td class="pe-4">@(c.Model ?? "—")</td>
                             </tr>
@@ -208,8 +222,12 @@
             @if (a is null)
             {
                 <p class="small text-muted">
-                    Zařízení zatím nemá agenta. Vytvoř ho, pokud na zařízení poběží HomeHub Agent
-                    (počítače a servery). U routeru nebo NAS bez agenta to není potřeba.
+                    Zařízení zatím nemá agenta. U routeru nebo NAS bez agenta to není potřeba.
+                </p>
+                <p class="small text-muted">
+                    <strong>Nový počítač</strong> nejjednodušeji připojíš tak, že na něm spustíš HomeHub Agenta –
+                    sám najde server v síti a objeví se v <a asp-action="Index">Zařízeních</a> ke schválení.
+                    Tlačítko níže je pro ruční připojení existujícího zařízení.
                 </p>
                 <form asp-action="GenerateAgentKey" asp-route-id="@d.Id" method="post">
                     <button class="btn btn-sm btn-primary" type="submit">@Icons.Get("key") Vytvořit agenta a API klíč</button>
@@ -232,7 +250,7 @@
                     <code class="snippet mt-2">curl -X POST @serverUrl/api/agent/heartbeat \
   -H "X-Api-Key: &lt;klíč&gt;" \
   -H "Content-Type: application/json" \
-  -d '{"version":"0.1.0","operatingSystem":"Linux",
+  -d '{"version":"0.3.0","operatingSystem":"Linux",
        "metrics":[
          {"key":"cpu.usage","value":12.5},
          {"key":"memory.used","value":4294967296},

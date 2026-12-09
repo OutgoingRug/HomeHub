@@ -34,6 +34,10 @@
             {
                 <partial name="_Meter" model="@(("RAM", ram, $"{DisplayExtensions.FormatBytes(s.MemoryUsedBytes)} / {DisplayExtensions.FormatBytes(s.MemoryTotalBytes)}"))"/>
             }
+            @if (s.GpuUsagePercent is double gpu)
+            {
+                <partial name="_Meter" model="@(("GPU", gpu, s.GpuMemoryTotalBytes is null ? "" : $"VRAM {DisplayExtensions.FormatBytes(s.GpuMemoryUsedBytes)} / {DisplayExtensions.FormatBytes(s.GpuMemoryTotalBytes)}"))"/>
+            }
             @if (s.DiskUsagePercent is double disk)
             {
                 <partial name="_Meter" model="@(("Disk", disk, $"{DisplayExtensions.FormatBytes(s.DiskUsedBytes)} / {DisplayExtensions.FormatBytes(s.DiskTotalBytes)}"))"/>

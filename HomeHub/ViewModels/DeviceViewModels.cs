@@ -1,3 +1,4 @@
+using HomeHub.Services;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -15,10 +16,16 @@ public class DeviceSnapshot
     public long? DiskTotalBytes { get; init; }
     public long? UptimeSeconds { get; init; }
 
+    /// <summary>Vytížení grafiky (jen NVIDIA přes nvidia-smi). Při více kartách ta nejvytíženější.</summary>
+    public double? GpuUsagePercent { get; init; }
+    public long? GpuMemoryUsedBytes { get; init; }
+    public long? GpuMemoryTotalBytes { get; init; }
+
     public double? MemoryUsagePercent => Percent(MemoryUsedBytes, MemoryTotalBytes);
     public double? DiskUsagePercent => Percent(DiskUsedBytes, DiskTotalBytes);
 
-    public bool HasAnyValue => CpuUsagePercent.HasValue || MemoryUsagePercent.HasValue || DiskUsagePercent.HasValue;
+    public bool HasAnyValue => CpuUsagePercent.HasValue || MemoryUsagePercent.HasValue || DiskUsagePercent.HasValue
+                               || GpuUsagePercent.HasValue;
 
     private static double? Percent(long? used, long? total) =>
         used.HasValue && total is > 0 ? Math.Round(used.Value * 100.0 / total.Value, 1) : null;
@@ -55,6 +62,13 @@ public class DeviceIndexViewModel
     public DeviceStatus? StatusFilter { get; init; }
     public DeviceType? TypeFilter { get; init; }
     public bool ShowDisabled { get; init; }
+
+    /// <summary>Nové počítače, které se samy zaregistrovaly a čekají na schválení.</summary>
+    public IReadOnlyList<PendingEnrollment> PendingEnrollments { get; init; } = Array.Empty<PendingEnrollment>();
+
+    /// <summary>Existující zařízení se stejným hostname jako čekající registrace (Id registrace → zařízení).</summary>
+    public IReadOnlyDictionary<Guid, IReadOnlyList<Device>> EnrollmentMatches { get; init; } =
+        new Dictionary<Guid, IReadOnlyList<Device>>();
 }
 
 /// <summary>Bod grafu historie vytížení.</summary>
@@ -73,6 +87,10 @@ public class DeviceDetailsViewModel
 
     public IReadOnlyList<UsagePoint> UsageHistory { get; init; } = Array.Empty<UsagePoint>();
     public IReadOnlyList<ComponentRow> Components { get; init; } = Array.Empty<ComponentRow>();
+
+    /// <summary>Poslední hodnoty komponent (Id komponenty → text), viz ComponentValueFormatter.</summary>
+    public IReadOnlyDictionary<long, string> ComponentValues { get; init; } = new Dictionary<long, string>();
+
     public int HeartbeatIntervalSeconds { get; init; }
 
     /// <summary>Nově vygenerovaný API klíč – zobrazí se jen jednou.</summary>

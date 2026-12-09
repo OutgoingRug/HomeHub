@@ -11,10 +11,12 @@ public class DevicesController : Controller
     private const string NewApiKeyTempDataKey = "NewApiKey";
 
     private readonly DeviceService _devices;
+    private readonly EnrollmentService _enrollments;
 
-    public DevicesController(DeviceService devices)
+    public DevicesController(DeviceService devices, EnrollmentService enrollments)
     {
         _devices = devices;
+        _enrollments = enrollments;
     }
 
     // GET /Devices?search=...&status=Online&type=Server&showDisabled=true
@@ -34,14 +36,93 @@ public class DevicesController : Controller
         if (status is not null) all = all.Where(d => d.Status == status);
         if (type is not null) all = all.Where(d => d.Device.DeviceType == type);
 
+        var pending = _enrollments.GetPending();
+        var existing = await _devices.FindByHostnamesAsync(pending.Select(p => p.Hostname), ct);
+        var matches = pending.ToDictionary(
+            p => p.Id,
+            p => (IReadOnlyList<Device>)existing
+                .Where(d => string.Equals(d.Hostname!.Split('.')[0], p.Hostname.Split('.')[0], StringComparison.OrdinalIgnoreCase))
+                .ToList());
+
         return View(new DeviceIndexViewModel
         {
             Devices = all.ToList(),
             Search = search,
             StatusFilter = status,
             TypeFilter = type,
-            ShowDisabled = showDisabled
+            ShowDisabled = showDisabled,
+            PendingEnrollments = pending,
+            EnrollmentMatches = matches
         });
+    }
+
+    // GET /Devices/PendingEnrollments – stránka se podle toho sama obnoví, když se objeví nový počítač
+    [HttpGet]
+    public IActionResult PendingEnrollments() =>
+        Json(_enrollments.GetPending().Select(e => e.Id));
+
+    // POST /Devices/ApproveEnrollment/{guid}?deviceId=5
+    // deviceId = připojit k existujícímu zařízení (přeinstalovaný agent, nový klíč) – historie zůstane.
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveEnrollment(Guid id, int? deviceId, CancellationToken ct)
+    {
+        var pending = _enrollments.FindPending(id);
+        if (pending is null)
+        {
+            TempData["Error"] = "Registrace už neexistuje – agent se mezitím vypnul nebo ji někdo vyřídil.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        Device device;
+        string? apiKey;
+        if (deviceId is { } existingId)
+        {
+            var existing = await _devices.GetDeviceAsync(existingId, ct);
+            if (existing is null) return NotFound();
+
+            // Nový klíč – starý (třeba z přeinstalovaného systému) tím přestane platit.
+            apiKey = await _devices.GenerateAgentKeyAsync(existingId, ct);
+            if (!existing.IsEnabled) await _devices.SetEnabledAsync(existingId, true, ct);
+            device = existing;
+        }
+        else
+        {
+            var name = pending.Hostname.Length <= 100 ? pending.Hostname : pending.Hostname[..100];
+            (device, apiKey) = await _devices.CreateAsync(new DeviceFormViewModel
+            {
+                Name = name,
+                DeviceType = DeviceType.Computer,
+                Hostname = pending.Hostname,
+                IpAddress = pending.IpAddress
+            }, ct);
+        }
+
+        if (apiKey is null || !_enrollments.Approve(id, device.Id, device.Name, apiKey))
+        {
+            TempData["Error"] = "Zařízení je připravené, ale agentovi se nepodařilo předat klíč (registrace mezitím zmizela). " +
+                                "Agent se ohlásí znovu – pak ho připoj k tomuto zařízení.";
+            return RedirectToAction(nameof(Details), new { id = device.Id });
+        }
+
+        TempData["Success"] = deviceId is null
+            ? $"Zařízení „{device.Name}“ bylo schváleno. Agent si za pár sekund vyzvedne klíč a začne posílat data."
+            : $"Agent byl připojen k zařízení „{device.Name}“, historie zůstala zachovaná.";
+        return RedirectToAction(nameof(Details), new { id = device.Id });
+    }
+
+    // POST /Devices/RejectEnrollment/{guid}
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult RejectEnrollment(Guid id)
+    {
+        if (_enrollments.Reject(id))
+        {
+            TempData["Success"] = "Registrace byla odmítnuta. Agent se ukončí.";
+        }
+        else
+        {
+            TempData["Error"] = "Registrace už neexistuje.";
+        }
+        return RedirectToAction(nameof(Index));
     }
 
     // GET /Devices/Details/5

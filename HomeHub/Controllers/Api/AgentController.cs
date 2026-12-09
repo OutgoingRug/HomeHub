@@ -17,13 +17,21 @@ public class AgentController : ControllerBase
 {
     public const string ApiKeyHeader = "X-Api-Key";
 
+    private readonly ILogger<AgentController> _logger;
     private readonly AgentHeartbeatService _heartbeats;
-    private readonly DeviceMonitoringOptions _options;
+    private readonly EnrollmentService _enrollments;
+    private readonly IOptionsMonitor<DeviceMonitoringOptions> _optionsMonitor;
 
-    public AgentController(AgentHeartbeatService heartbeats, IOptions<DeviceMonitoringOptions> options)
+    /// <summary>Aktuální nastavení – změny ze stránky Nastavení se projeví hned.</summary>
+    private DeviceMonitoringOptions _options => _optionsMonitor.CurrentValue;
+
+    public AgentController(AgentHeartbeatService heartbeats, EnrollmentService enrollments,
+        IOptionsMonitor<DeviceMonitoringOptions> options, ILogger<AgentController> logger)
     {
+        _logger = logger;
         _heartbeats = heartbeats;
-        _options = options.Value;
+        _enrollments = enrollments;
+        _optionsMonitor = options;
     }
 
     /// <summary>
@@ -40,8 +48,7 @@ public class AgentController : ControllerBase
         var (result, agent) = await _heartbeats.AuthenticateAsync(Request.Headers[ApiKeyHeader], ct);
         if (result != HeartbeatResult.Ok || agent is null) return AuthError(result);
 
-        var ip = HttpContext.Connection.RemoteIpAddress;
-        var remoteIp = ip is null ? null : (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString();
+        var remoteIp = RemoteIp();
         try
         {
             return Ok(await _heartbeats.ProcessAsync(agent, request, remoteIp, ct));
@@ -50,6 +57,12 @@ public class AgentController : ControllerBase
         {
             // Typicky dva souběžné heartbeaty zakládající stejnou komponentu – agent to zkusí znovu.
             return Conflict(new { error = "Souběžný zápis, zkus heartbeat poslat znovu." });
+        }
+        catch (ApiKeyInUseException ex)
+        {
+            _logger.LogWarning("Klíč zařízení {DeviceId} poslal počítač {Other}, ale používá ho {Owner} – odmítnuto.",
+                agent.DeviceId, ex.OtherHostname, ex.OwnerHostname);
+            return StatusCode(StatusCodes.Status423Locked, new { error = ex.Message });
         }
     }
 
@@ -71,6 +84,33 @@ public class AgentController : ControllerBase
             serverTimeUtc = DateTime.UtcNow,
             heartbeatIntervalSeconds = _options.HeartbeatIntervalSeconds
         });
+    }
+
+    /// <summary>
+    /// Registrace nového agenta (bez API klíče). Agent volá opakovaně, dokud ho uživatel
+    /// na stránce Zařízení neschválí – pak dostane jednou svůj API klíč.
+    /// <code>POST /api/agent/enroll</code>
+    /// </summary>
+    [HttpPost("enroll")]
+    [ProducesResponseType<AgentEnrollResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public IActionResult Enroll([FromBody] AgentEnrollRequest request)
+    {
+        if (!_options.EnableEnrollment)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = "Automatická registrace agentů je vypnutá." });
+        }
+
+        var response = _enrollments.Touch(request, RemoteIp());
+        return response.Status == AgentEnrollResponse.StatusBusy
+            ? StatusCode(StatusCodes.Status429TooManyRequests, new { error = "Příliš mnoho čekajících registrací." })
+            : Ok(response);
+    }
+
+    private string? RemoteIp()
+    {
+        var ip = HttpContext.Connection.RemoteIpAddress;
+        return ip is null ? null : (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString();
     }
 
     private IActionResult AuthError(HeartbeatResult result) => result == HeartbeatResult.Disabled

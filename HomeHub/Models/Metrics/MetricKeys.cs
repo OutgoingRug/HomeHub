@@ -11,6 +11,9 @@ public static class MetricKeys
     public const string DiskUsed = "disk.used";
     public const string DiskTotal = "disk.total";
     public const string SystemUptime = "system.uptime";
+    public const string GpuUsage = "gpu.usage";
+    public const string GpuMemoryUsed = "gpu.vram.used";
+    public const string GpuMemoryTotal = "gpu.vram.total";
 
     /// <summary>Výchozí metriky – vkládají se do databáze migrací (HasData). Id se nesmí měnit.</summary>
     public static readonly MetricDefinition[] Seed =

@@ -21,4 +21,22 @@ public class DeviceMonitoringOptions
 
     /// <summary>Maximální počet komponent v jednom heartbeatu.</summary>
     public int MaxComponentsPerHeartbeat { get; set; } = 200;
+
+    /// <summary>Odpovídat agentům, kteří hledají server v síti (UDP broadcast).</summary>
+    public bool EnableDiscovery { get; set; } = true;
+
+    /// <summary>UDP port pro hledání serveru. Musí být povolený ve firewallu.</summary>
+    public int DiscoveryPort { get; set; } = 5225;
+
+    /// <summary>Povolit agentům požádat o registraci (POST /api/agent/enroll). Vždy ji musí schválit uživatel.</summary>
+    public bool EnableEnrollment { get; set; } = true;
+
+    /// <summary>Po kolika sekundách bez ozvání agenta zmizí čekající registrace.</summary>
+    public int EnrollmentPendingTimeoutSeconds { get; set; } = 60;
+
+    /// <summary>Kolik dní se uchovávají naměřené hodnoty. 0 = nikdy nemazat.</summary>
+    public int MetricRetentionDays { get; set; } = 7;
+
+    /// <summary>Jak často (v minutách) mazat staré naměřené hodnoty.</summary>
+    public int RetentionCleanupIntervalMinutes { get; set; } = 60;
 }

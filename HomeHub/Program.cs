@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Nastavení upravované na stránce Nastavení (přepisuje hodnoty z appsettings.json).
+builder.Configuration.AddJsonFile(SettingsStore.FileName, optional: true, reloadOnChange: true);
+
 // --- Služby ---
 builder.Services.AddControllersWithViews()
     // Enumy v JSON jako text ("Cpu", "Storage"…) i jako číslo.
@@ -23,6 +26,10 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DeviceStatusService>();
 builder.Services.AddScoped<DeviceService>();
 builder.Services.AddScoped<AgentHeartbeatService>();
+builder.Services.AddSingleton<EnrollmentService>();
+builder.Services.AddSingleton<SettingsStore>();
+builder.Services.AddHostedService<DiscoveryService>();
+builder.Services.AddHostedService<MetricRetentionService>();
 
 var app = builder.Build();
 

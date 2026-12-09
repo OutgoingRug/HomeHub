@@ -16,18 +16,22 @@ public class DeviceService
     private static readonly string[] SnapshotKeys =
     {
         MetricKeys.CpuUsage, MetricKeys.MemoryUsed, MetricKeys.MemoryTotal,
-        MetricKeys.DiskUsed, MetricKeys.DiskTotal, MetricKeys.SystemUptime
+        MetricKeys.DiskUsed, MetricKeys.DiskTotal, MetricKeys.SystemUptime,
+        MetricKeys.GpuUsage, MetricKeys.GpuMemoryUsed, MetricKeys.GpuMemoryTotal
     };
 
     private readonly HomeHubDbContext _db;
     private readonly DeviceStatusService _status;
-    private readonly DeviceMonitoringOptions _options;
+    private readonly IOptionsMonitor<DeviceMonitoringOptions> _optionsMonitor;
 
-    public DeviceService(HomeHubDbContext db, DeviceStatusService status, IOptions<DeviceMonitoringOptions> options)
+    /// <summary>Aktuální nastavení – změny ze stránky Nastavení se projeví hned.</summary>
+    private DeviceMonitoringOptions _options => _optionsMonitor.CurrentValue;
+
+    public DeviceService(HomeHubDbContext db, DeviceStatusService status, IOptionsMonitor<DeviceMonitoringOptions> options)
     {
         _db = db;
         _status = status;
-        _options = options.Value;
+        _optionsMonitor = options;
     }
 
     // ---------------------------------------------------------------- čtení
@@ -75,11 +79,16 @@ public class DeviceService
             .OrderBy(c => c.ComponentType).ThenBy(c => c.Name)
             .ToListAsync(ct);
 
+        var componentValues = agent is null
+            ? new Dictionary<long, string>()
+            : await LoadComponentValuesAsync(agent, ct);
+
         return new DeviceDetailsViewModel
         {
             Summary = new DeviceSummary(device, agent, _status.GetStatus(device, agent), snapshot),
             UsageHistory = history,
             Components = BuildComponentTree(components),
+            ComponentValues = componentValues,
             HeartbeatIntervalSeconds = _options.HeartbeatIntervalSeconds,
             NewApiKey = newApiKey
         };
@@ -87,6 +96,22 @@ public class DeviceService
 
     public Task<Device?> GetDeviceAsync(int id, CancellationToken ct = default) =>
         _db.Devices.AsNoTracking().Include(d => d.Agent).FirstOrDefaultAsync(d => d.Id == id, ct);
+
+    /// <summary>Zařízení se stejným hostname – při schvalování registrace se nabídne připojení k nim.</summary>
+    public async Task<List<Device>> FindByHostnamesAsync(IEnumerable<string> hostnames, CancellationToken ct = default)
+    {
+        // Porovnává se jen první část („ondras-mbp.local“ = „Ondras-MBP“), bez ohledu na velikost písmen.
+        var shortNames = hostnames.Select(h => h.Split('.')[0]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (shortNames.Count == 0) return new List<Device>();
+
+        // Zařízení je doma pár – porovnat v paměti je jednodušší a spolehlivější než skládat SQL.
+        var withHostname = await _db.Devices.AsNoTracking()
+            .Where(d => d.Hostname != null)
+            .ToListAsync(ct);
+        return withHostname
+            .Where(d => shortNames.Contains(d.Hostname!.Split('.')[0], StringComparer.OrdinalIgnoreCase))
+            .ToList();
+    }
 
     public Task<bool> MacAddressExistsAsync(string mac, int? exceptDeviceId, CancellationToken ct = default) =>
         _db.Devices.AnyAsync(d => d.MacAddress == mac && d.Id != exceptDeviceId, ct);
@@ -238,7 +263,7 @@ public class DeviceService
                         && SnapshotKeys.Contains(s.MetricDefinition.Key))
             .Select(s => new SampleRow(
                 s.AgentId!.Value, s.RecordedAtUtc, s.MetricDefinition.Key,
-                s.Component.ComponentType, s.NumericValue))
+                s.Component.ComponentType, s.NumericValue, s.ComponentId))
             .ToListAsync(ct);
 
         var lastTimes = withHeartbeat.ToDictionary(a => a.Id, a => a.LastHeartbeatAtUtc!.Value);
@@ -248,7 +273,8 @@ public class DeviceService
             .ToDictionary(g => g.Key, g => BuildSnapshot(g.ToList()));
     }
 
-    private record SampleRow(int AgentId, DateTime RecordedAtUtc, string Key, ComponentType ComponentType, decimal? Value);
+    private record SampleRow(int AgentId, DateTime RecordedAtUtc, string Key, ComponentType ComponentType, decimal? Value,
+        long ComponentId);
 
     private static DeviceSnapshot BuildSnapshot(List<SampleRow> rows)
     {
@@ -274,8 +300,21 @@ public class DeviceService
             return nonSystem.Count > 0 ? nonSystem.Sum(r => r.Value!.Value) : Sum(key);
         }
 
+        // Grafika: když jich je víc (integrovaná + dedikovaná), ta nejvytíženější.
+        // Vytížení hlásí jen NVIDIA (nvidia-smi), VRAM se bere ze stejné karty.
+        var gpu = rows
+            .Where(r => r.Key == MetricKeys.GpuUsage && r.Value.HasValue)
+            .OrderByDescending(r => r.Value)
+            .FirstOrDefault();
+        decimal? GpuValue(string key) => gpu is null
+            ? null
+            : rows.FirstOrDefault(r => r.ComponentId == gpu.ComponentId && r.Key == key)?.Value;
+
         return new DeviceSnapshot
         {
+            GpuUsagePercent = (double?)gpu?.Value,
+            GpuMemoryUsedBytes = (long?)GpuValue(MetricKeys.GpuMemoryUsed),
+            GpuMemoryTotalBytes = (long?)GpuValue(MetricKeys.GpuMemoryTotal),
             CpuUsagePercent = (double?)FromSystemOr(MetricKeys.CpuUsage, v => v.Average()),
             MemoryUsedBytes = (long?)FromSystemOr(MetricKeys.MemoryUsed, v => v.Sum()),
             MemoryTotalBytes = (long?)FromSystemOr(MetricKeys.MemoryTotal, v => v.Sum()),
@@ -283,6 +322,24 @@ public class DeviceService
             DiskTotalBytes = (long?)Disk(MetricKeys.DiskTotal),
             UptimeSeconds = (long?)FromSystemOr(MetricKeys.SystemUptime, v => v.Max())
         };
+    }
+
+    /// <summary>
+    /// Poslední hodnoty každé komponenty (z posledního heartbeatu) jako krátký text podle typu:
+    /// disk → „44 % zaplněno (…)“, CPU / GPU → „52 °C“, síťovka → „↓ 1,2 MB/s · ↑ 80 KB/s“.
+    /// </summary>
+    private async Task<Dictionary<long, string>> LoadComponentValuesAsync(Agent agent, CancellationToken ct)
+    {
+        if (agent.LastHeartbeatAtUtc is not { } last) return new Dictionary<long, string>();
+
+        var samples = await _db.DeviceMetricSamples.AsNoTracking()
+            .Where(s => s.AgentId == agent.Id && s.RecordedAtUtc == last)
+            .Select(s => new ComponentSample(s.ComponentId, s.Component.ComponentType, s.MetricDefinition.Key, s.NumericValue))
+            .ToListAsync(ct);
+
+        return samples
+            .GroupBy(s => s.ComponentId)
+            .ToDictionary(g => g.Key, g => ComponentValueFormatter.Format(g.First().ComponentType, g));
     }
 
     /// <summary>Historie CPU a RAM za posledních 30 minut (max. 120 bodů).</summary>
@@ -293,7 +350,8 @@ public class DeviceService
 
         var rows = await _db.DeviceMetricSamples.AsNoTracking()
             .Where(s => s.AgentId == agent.Id && s.RecordedAtUtc >= since && keys.Contains(s.MetricDefinition.Key))
-            .Select(s => new SampleRow(agent.Id, s.RecordedAtUtc, s.MetricDefinition.Key, s.Component.ComponentType, s.NumericValue))
+            .Select(s => new SampleRow(agent.Id, s.RecordedAtUtc, s.MetricDefinition.Key, s.Component.ComponentType,
+                s.NumericValue, s.ComponentId))
             .ToListAsync(ct);
 
         return rows
