@@ -1,96 +1,258 @@
 /* =========================================================
    HomeHub – hlavní styly
-   Bootstrap 5 (data-bs-theme="dark") + vlastní vrstva.
+   Dva motivy přes atribut <html data-theme="…">:
+     glass – tmavý „Liquid Glass“ (matné sklo nad barevným pozadím)
+     aero  – světlý „Frutiger Aero“ (lesklé sklo, nebe, bublinky)
+   Komponenty používají jen proměnné --hh-*, motivy mění jejich hodnoty.
    ========================================================= */
 
-:root {
-    --hh-bg: #0f1216;
-    --hh-surface: #171b21;
-    --hh-surface-2: #1e232b;
-    --hh-border: #2a3039;
-    --hh-text: #e6e9ee;
-    --hh-muted: #8b94a3;
-    --hh-accent: #4f8cff;
-    --hh-accent-soft: rgba(79, 140, 255, .14);
+/* ---------- Motiv: Liquid Glass (tmavý) ---------- */
 
-    --hh-online: #3ecf8e;
-    --hh-stale: #f5a524;
-    --hh-offline: #f25f5c;
-    --hh-never: #6b7280;
+:root,
+:root[data-theme="glass"] {
+    color-scheme: dark;
 
-    --hh-radius: 12px;
-    --hh-sidebar-w: 240px;
+    --hh-text: #eef1f6;
+    --hh-muted: rgba(238, 241, 246, .62);
+    --hh-heading: #ffffff;
+    --hh-accent: #8fb4ff;
+    --hh-accent-strong: #6f9bff;
 
-    --bs-body-bg: var(--hh-bg);
-    --bs-body-color: var(--hh-text);
-    --bs-border-color: var(--hh-border);
-    --bs-secondary-color: var(--hh-muted);
-    --bs-primary: var(--hh-accent);
-    --bs-link-color: var(--hh-accent);
-    --bs-link-hover-color: #7aa8ff;
+    --hh-online: #5ee6a8;
+    --hh-stale: #ffc65c;
+    --hh-offline: #ff7b7b;
+    --hh-never: #9aa3b2;
+
+    --hh-page-bg: #06070c;
+    --hh-lite-panel: rgba(16, 18, 28, .9);
+    --hh-surface: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .045)), rgba(14, 16, 26, .42);
+    --hh-surface-strong: rgba(255, 255, 255, .11);
+    --hh-surface-soft: rgba(255, 255, 255, .04);
+    --hh-solid: rgba(22, 24, 32, .86);
+    --hh-border: rgba(255, 255, 255, .14);
+    --hh-border-dashed: rgba(255, 255, 255, .2);
+    --hh-divider: rgba(255, 255, 255, .09);
+    --hh-hover: rgba(255, 255, 255, .06);
+    --hh-blur: blur(18px) saturate(160%);
+    --hh-highlight: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(255, 255, 255, .04);
+    --hh-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+    --hh-shadow-hover: 0 16px 40px rgba(0, 0, 0, .45);
+    --hh-sheen: linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 42%);
+    --hh-radius: 22px;
+    --hh-radius-sm: 14px;
+
+    --hh-sidebar-bg: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .04)), rgba(12, 14, 22, .38);
+    --hh-topbar-bg: rgba(12, 14, 22, .4);
+    --hh-nav-text: rgba(238, 241, 246, .78);
+    --hh-nav-active-bg: rgba(255, 255, 255, .13);
+    --hh-nav-active-border: rgba(255, 255, 255, .22);
+    --hh-nav-active-text: #ffffff;
+
+    --hh-logo-bg: linear-gradient(135deg, #6f9bff, #b28cff);
+    --hh-icon-bg: rgba(255, 255, 255, .1);
+    --hh-icon-text: #e7ecff;
+
+    --hh-btn-bg: rgba(255, 255, 255, .09);
+    --hh-btn-bg-hover: rgba(255, 255, 255, .16);
+    --hh-btn-border: rgba(255, 255, 255, .2);
+    --hh-btn-primary-bg: linear-gradient(135deg, rgba(111, 155, 255, .55), rgba(178, 140, 255, .5));
+    --hh-btn-primary-border: rgba(190, 205, 255, .45);
+    --hh-btn-primary-text: #ffffff;
+    --hh-btn-text-shadow: none;
+
+    --hh-input-bg: rgba(255, 255, 255, .07);
+    --hh-input-border: rgba(255, 255, 255, .16);
+    --hh-input-shadow: none;
+
+    --hh-track: rgba(255, 255, 255, .1);
+    --hh-track-border: transparent;
+    --hh-fill-ok: linear-gradient(90deg, #6f9bff, #b28cff);
+    --hh-fill-warning: linear-gradient(90deg, #ffb547, #ff8a3d);
+    --hh-fill-danger: linear-gradient(90deg, #ff6b6b, #ff3d71);
+
+    --hh-ring-inner: rgba(18, 20, 28, .9);
+    --hh-code-bg: rgba(0, 0, 0, .35);
+    --hh-code-text: #c8d3e0;
 }
+
+/* ---------- Motiv: Frutiger Aero (světlý) ---------- */
+
+:root[data-theme="aero"] {
+    color-scheme: light;
+
+    --hh-text: #0b3a60;
+    --hh-muted: #4d7596;
+    --hh-heading: #06304f;
+    --hh-accent: #1576c4;
+    --hh-accent-strong: #0e5fa3;
+
+    --hh-online: #2a9a2a;
+    --hh-stale: #c27400;
+    --hh-offline: #d23b3b;
+    --hh-never: #6b8399;
+
+    --hh-page-bg: #8ccdf3;
+    --hh-lite-panel: rgba(240, 249, 255, .94);
+    --hh-surface: linear-gradient(180deg,
+        rgba(255, 255, 255, .86) 0%, rgba(255, 255, 255, .6) 48%,
+        rgba(232, 246, 255, .5) 50%, rgba(255, 255, 255, .66) 100%);
+    --hh-surface-strong: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(236, 248, 255, .8));
+    --hh-surface-soft: rgba(255, 255, 255, .45);
+    --hh-solid: #f4faff;
+    --hh-border: rgba(255, 255, 255, .92);
+    --hh-border-dashed: rgba(21, 118, 196, .35);
+    --hh-divider: rgba(21, 118, 196, .16);
+    --hh-hover: rgba(255, 255, 255, .55);
+    --hh-blur: blur(10px) saturate(140%);
+    --hh-highlight: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(255, 255, 255, .35);
+    --hh-shadow: 0 8px 24px rgba(20, 90, 150, .22), 0 1px 2px rgba(20, 90, 150, .2);
+    --hh-shadow-hover: 0 12px 30px rgba(20, 90, 150, .3), 0 1px 2px rgba(20, 90, 150, .25);
+    --hh-sheen: none;
+    --hh-radius: 14px;
+    --hh-radius-sm: 10px;
+
+    --hh-sidebar-bg: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(220, 241, 255, .55));
+    --hh-topbar-bg: rgba(255, 255, 255, .42);
+    --hh-nav-text: #134a75;
+    --hh-nav-active-bg: linear-gradient(180deg, #f2faff 0%, #d4ecfc 49%, #bfe2f9 50%, #dcf0fd 100%);
+    --hh-nav-active-border: #7cc0ec;
+    --hh-nav-active-text: #06304f;
+
+    --hh-logo-bg: radial-gradient(circle at 35% 25%, #e6f8ff 0, #7fd3ff 30%, #1f8fe0 65%, #0f63aa 100%);
+    --hh-icon-bg: linear-gradient(180deg, #8fdcff 0%, #2b9be8 50%, #1a7fd0 51%, #4cb4f2 100%);
+    --hh-icon-text: #ffffff;
+
+    --hh-btn-bg: linear-gradient(180deg, #ffffff 0%, #eef7fd 49%, #dcedf9 50%, #eef7fd 100%);
+    --hh-btn-bg-hover: linear-gradient(180deg, #ffffff 0%, #e3f3fd 49%, #c9e6fa 50%, #e3f3fd 100%);
+    --hh-btn-border: #8fbfe0;
+    --hh-btn-primary-bg: linear-gradient(180deg, #8adbff 0%, #2b9be8 49%, #1a7fd0 50%, #4cb4f2 100%);
+    --hh-btn-primary-border: #1576c4;
+    --hh-btn-primary-text: #ffffff;
+    --hh-btn-text-shadow: 0 -1px 0 rgba(0, 60, 120, .35);
+
+    --hh-input-bg: rgba(255, 255, 255, .9);
+    --hh-input-border: #9cc6e6;
+    --hh-input-shadow: inset 0 1px 2px rgba(0, 60, 120, .12);
+
+    --hh-track: rgba(255, 255, 255, .7);
+    --hh-track-border: rgba(110, 170, 215, .55);
+    --hh-fill-ok: linear-gradient(180deg, #c3f0ff 0%, #2aa0ee 50%, #1882d4 100%);
+    --hh-fill-warning: linear-gradient(180deg, #ffe7a3 0%, #f5a524 50%, #d98a0c 100%);
+    --hh-fill-danger: linear-gradient(180deg, #ffc4c4 0%, #e64545 50%, #c42f2f 100%);
+
+    --hh-ring-inner: radial-gradient(circle at 50% 30%, #ffffff, #e3f3fd);
+    --hh-code-bg: rgba(255, 255, 255, .75);
+    --hh-code-text: #0b3a60;
+}
+
+/* ---------- Základ ---------- */
+
+:root {
+    --hh-sidebar-w: 248px;
+
+    --bs-body-color: var(--hh-text);
+    --bs-secondary-color: var(--hh-muted);
+    --bs-border-color: var(--hh-divider);
+    --bs-link-color: var(--hh-accent);
+    --bs-link-color-rgb: 143, 180, 255;
+    --bs-link-hover-color: var(--hh-accent-strong);
+    --bs-body-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+}
+
+:root[data-theme="aero"] { --bs-link-color-rgb: 21, 118, 196; }
 
 html { font-size: 15px; }
 
 body {
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: var(--hh-bg);
     color: var(--hh-text);
+    background: var(--hh-page-bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
+h1, h2, h3, h4, h5 { color: var(--hh-heading); }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+a.btn:hover, a.hh-card:hover, a.side-link:hover, a.brand:hover { text-decoration: none; }
 .text-muted { color: var(--hh-muted) !important; }
+.min-w-0 { min-width: 0; }
+
+/* Plynulý přechod při přepnutí motivu */
+html.theme-switching *,
+html.theme-switching *::before {
+    transition: background .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease !important;
+}
+
+/* Skutečné rozmazání (drahé na výkon) jen u bočního panelu a horní lišty.
+   Karty jsou průsvitné bez rozmazání – pozadí je samo měkké, rozdíl skoro není vidět. */
+.sidebar,
+.topbar {
+    backdrop-filter: var(--hh-blur);
+    -webkit-backdrop-filter: var(--hh-blur);
+}
 
 /* ---------- Layout ---------- */
 
-.app { display: flex; min-height: 100vh; }
+.app { display: flex; min-height: 100vh; gap: 0; }
 
 .sidebar {
     width: var(--hh-sidebar-w);
     flex-shrink: 0;
-    background: var(--hh-surface);
-    border-right: 1px solid var(--hh-border);
+    position: sticky;
+    top: 12px;
+    height: calc(100vh - 24px);
+    margin: 12px 0 12px 12px;
+    padding: 1.1rem .8rem;
     display: flex;
     flex-direction: column;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    padding: 1.1rem .8rem;
     z-index: 1040;
+    background: var(--hh-sidebar-bg);
+    border: 1px solid var(--hh-border);
+    border-radius: var(--hh-radius);
+    box-shadow: var(--hh-highlight), var(--hh-shadow);
 }
 
 .brand {
-    display: flex; align-items: center; gap: .6rem;
-    font-weight: 700; font-size: 1.15rem;
-    color: var(--hh-text); text-decoration: none;
+    display: flex; align-items: center; gap: .65rem;
+    font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em;
+    color: var(--hh-heading); text-decoration: none;
     padding: .25rem .6rem 1.2rem;
 }
+.brand:hover { color: var(--hh-heading); }
 .brand-logo {
-    width: 32px; height: 32px; border-radius: 9px;
+    width: 34px; height: 34px; border-radius: 11px;
     display: grid; place-items: center;
-    background: var(--hh-accent); color: #fff;
+    background: var(--hh-logo-bg); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 4px 12px rgba(0, 0, 0, .2);
 }
 .brand-logo .icon { width: 18px; height: 18px; }
 
-.side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.side-nav { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
 
 .nav-section {
-    font-size: .7rem; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--hh-muted); padding: 1rem .7rem .35rem;
+    font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 600;
+    color: var(--hh-muted); padding: 1rem .75rem .35rem;
 }
 
 .side-link {
     display: flex; align-items: center; gap: .7rem;
-    padding: .55rem .7rem; border-radius: 8px;
-    color: #c4cad4; text-decoration: none; font-weight: 500;
-    transition: background .15s, color .15s;
+    padding: .55rem .75rem; border-radius: 12px;
+    color: var(--hh-nav-text); text-decoration: none; font-weight: 500;
+    border: 1px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
 }
-.side-link:hover { background: var(--hh-surface-2); color: var(--hh-text); }
-.side-link.active { background: var(--hh-accent-soft); color: #9fc0ff; }
+.side-link:hover { background: var(--hh-hover); color: var(--hh-heading); }
+.side-link.active {
+    background: var(--hh-nav-active-bg);
+    border-color: var(--hh-nav-active-border);
+    color: var(--hh-nav-active-text);
+    box-shadow: var(--hh-highlight);
+}
 .side-link .icon { width: 19px; height: 19px; }
 
 .sidebar-footer {
-    border-top: 1px solid var(--hh-border);
-    padding: .9rem .7rem 0;
+    border-top: 1px solid var(--hh-divider);
+    padding: .9rem .75rem 0;
     font-size: .85rem;
 }
 
@@ -98,71 +260,143 @@ body {
 
 .topbar {
     display: flex; align-items: center; gap: 1rem;
-    padding: 1.1rem 2rem;
-    border-bottom: 1px solid var(--hh-border);
-    background: rgba(15, 18, 22, .85);
-    backdrop-filter: blur(6px);
-    position: sticky; top: 0; z-index: 1020;
+    margin: 12px 12px 0;
+    padding: .85rem 1.25rem;
+    position: sticky; top: 12px; z-index: 1020;
+    background: var(--hh-surface);
+    border: 1px solid var(--hh-border);
+    border-radius: var(--hh-radius);
+    box-shadow: var(--hh-highlight), var(--hh-shadow);
 }
 .topbar-title { display: flex; align-items: baseline; gap: .5rem; flex: 1; min-width: 0; }
-.topbar-title h1 { font-size: 1.35rem; font-weight: 650; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.topbar-title h1 { font-size: 1.35rem; font-weight: 650; letter-spacing: -.015em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 
-.content { padding: 1.75rem 2rem 3rem; max-width: 1500px; width: 100%; }
+.content { padding: 1.5rem 1.25rem 3rem 1.5rem; max-width: 1500px; width: 100%; }
 
-/* Mobilní sidebar */
+/* Mobil: sidebar vyjíždí zleva */
 .sidebar-backdrop { display: none; }
 @media (max-width: 991.98px) {
-    .sidebar { position: fixed; left: 0; transform: translateX(-100%); transition: transform .2s; }
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-110%); transition: transform .25s ease; }
     .sidebar.open { transform: none; }
-    .sidebar.open + .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1030; }
-    .topbar, .content { padding-left: 1rem; padding-right: 1rem; }
+    .sidebar.open + .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .35); z-index: 1030; }
+    .topbar { padding: .75rem 1rem; }
+    .content { padding: 1.25rem .75rem 3rem; }
 }
+
+/* Přepínač motivu – ikona podle aktuálního motivu */
+.theme-toggle .theme-icon-dark { display: none; }
+:root[data-theme="aero"] .theme-toggle .theme-icon-light { display: none; }
+:root[data-theme="aero"] .theme-toggle .theme-icon-dark { display: inline; }
 
 /* ---------- Ikony a tlačítka ---------- */
 
 .icon { width: 18px; height: 18px; flex-shrink: 0; vertical-align: -3px; }
 .icon-lg { width: 22px; height: 22px; }
 
-.btn { border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; gap: .4rem; }
-.btn-primary { --bs-btn-bg: var(--hh-accent); --bs-btn-border-color: var(--hh-accent); --bs-btn-hover-bg: #3d7af0; --bs-btn-hover-border-color: #3d7af0; }
-.btn-icon { padding: .35rem; color: var(--hh-text); border: 1px solid var(--hh-border); }
+.btn {
+    border-radius: 999px;
+    font-weight: 500;
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding-inline: 1rem;
+    transition: background .15s, box-shadow .15s, transform .1s, filter .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn-sm { padding-inline: .8rem; }
+
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary:disabled {
+    background: var(--hh-btn-primary-bg) !important;
+    border: 1px solid var(--hh-btn-primary-border) !important;
+    color: var(--hh-btn-primary-text) !important;
+    text-shadow: var(--hh-btn-text-shadow);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 4px 14px rgba(0, 0, 0, .15);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+.btn-icon,
+.btn-outline-secondary,
+.btn-outline-warning,
+.btn-outline-danger,
+.btn-secondary {
+    background: var(--hh-btn-bg);
+    border: 1px solid var(--hh-btn-border);
+    color: var(--hh-text);
+    box-shadow: var(--hh-highlight);
+}
+.btn-icon:hover,
+.btn-outline-secondary:hover,
+.btn-outline-warning:hover,
+.btn-outline-danger:hover,
+.btn-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:active {
+    background: var(--hh-btn-bg-hover);
+    border-color: var(--hh-btn-border);
+    color: var(--hh-heading);
+}
+.btn-outline-warning, .btn-outline-warning:hover { color: var(--hh-stale); }
+.btn-outline-danger, .btn-outline-danger:hover { color: var(--hh-offline); }
+.btn-danger {
+    background: linear-gradient(180deg, #ff8a8a 0%, #e64545 50%, #c42f2f 100%);
+    border: 1px solid #b52a2a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.btn-icon { padding: .4rem; border-radius: 12px; }
+.btn-link { color: var(--hh-accent); }
 
 /* ---------- Karty ---------- */
 
 .hh-card {
+    position: relative;
     background: var(--hh-surface);
     border: 1px solid var(--hh-border);
     border-radius: var(--hh-radius);
+    box-shadow: var(--hh-highlight), var(--hh-shadow);
     padding: 1.25rem;
 }
+/* Odlesk v levém horním rohu (jen Liquid Glass) */
+.hh-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--hh-sheen);
+    pointer-events: none;
+}
+.hh-card > * { position: relative; }
+
 .hh-card-header {
     display: flex; align-items: center; justify-content: space-between; gap: .75rem;
     margin-bottom: 1rem;
 }
 .hh-card-header h2 { font-size: 1.05rem; font-weight: 600; margin: 0; display: flex; align-items: center; gap: .5rem; }
 
-a.hh-card { color: inherit; text-decoration: none; display: block; transition: border-color .15s, transform .15s; }
-a.hh-card:hover { border-color: #3b4350; transform: translateY(-1px); }
+a.hh-card { color: inherit; text-decoration: none; display: block; transition: transform .2s ease, box-shadow .2s ease; }
+a.hh-card:hover { transform: translateY(-2px); box-shadow: var(--hh-highlight), var(--hh-shadow-hover); }
 
-/* Statistiky nahoře na dashboardu */
+/* Statistiky na dashboardu */
 .stat { display: flex; align-items: center; gap: 1rem; }
 .stat-icon {
-    width: 44px; height: 44px; border-radius: 10px;
+    width: 46px; height: 46px; border-radius: 14px;
     display: grid; place-items: center;
-    background: var(--hh-surface-2); color: var(--hh-muted);
+    background: var(--hh-icon-bg); color: var(--hh-icon-text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
 }
-.stat-icon.online { background: rgba(62,207,142,.12); color: var(--hh-online); }
-.stat-icon.stale { background: rgba(245,165,36,.12); color: var(--hh-stale); }
-.stat-icon.offline { background: rgba(242,95,92,.12); color: var(--hh-offline); }
-.stat-icon.accent { background: var(--hh-accent-soft); color: var(--hh-accent); }
-.stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.stat-icon.online { background: color-mix(in srgb, var(--hh-online) 22%, transparent); color: var(--hh-online); }
+.stat-icon.stale { background: color-mix(in srgb, var(--hh-stale) 22%, transparent); color: var(--hh-stale); }
+.stat-icon.offline { background: color-mix(in srgb, var(--hh-offline) 22%, transparent); color: var(--hh-offline); }
+.stat-icon.accent { background: var(--hh-icon-bg); color: var(--hh-icon-text); }
+.stat-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: var(--hh-heading); }
 .stat-label { color: var(--hh-muted); font-size: .85rem; }
 
 /* ---------- Stav zařízení ---------- */
 
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--hh-never); }
-.dot.online { background: var(--hh-online); box-shadow: 0 0 0 3px rgba(62,207,142,.18); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--hh-never); flex-shrink: 0; }
+.dot.online { background: var(--hh-online); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hh-online) 25%, transparent), 0 0 10px var(--hh-online); }
 .dot.stale { background: var(--hh-stale); }
 .dot.offline { background: var(--hh-offline); }
 .dot.disabled { background: transparent; border: 1px solid var(--hh-muted); }
@@ -170,14 +404,22 @@ a.hh-card:hover { border-color: #3b4350; transform: translateY(-1px); }
 .status-badge {
     display: inline-flex; align-items: center; gap: .4rem;
     font-size: .78rem; font-weight: 600;
-    padding: .2rem .6rem; border-radius: 999px;
-    background: var(--hh-surface-2); color: var(--hh-muted);
+    padding: .22rem .65rem; border-radius: 999px;
+    color: var(--hh-never);
+    background: color-mix(in srgb, var(--hh-never) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--hh-never) 30%, transparent);
     white-space: nowrap;
 }
-.status-badge.online { background: rgba(62,207,142,.12); color: var(--hh-online); }
-.status-badge.stale { background: rgba(245,165,36,.12); color: var(--hh-stale); }
-.status-badge.offline { background: rgba(242,95,92,.12); color: var(--hh-offline); }
-.status-badge.disabled { background: transparent; border: 1px solid var(--hh-border); }
+.status-badge.online { color: var(--hh-online); background: color-mix(in srgb, var(--hh-online) 16%, transparent); border-color: color-mix(in srgb, var(--hh-online) 35%, transparent); }
+.status-badge.stale { color: var(--hh-stale); background: color-mix(in srgb, var(--hh-stale) 16%, transparent); border-color: color-mix(in srgb, var(--hh-stale) 35%, transparent); }
+.status-badge.offline { color: var(--hh-offline); background: color-mix(in srgb, var(--hh-offline) 16%, transparent); border-color: color-mix(in srgb, var(--hh-offline) 35%, transparent); }
+.status-badge.disabled { background: transparent; }
+
+/* Frutiger Aero: odznaky jako lesklé „pilulky“ */
+:root[data-theme="aero"] .status-badge {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, 0) 51%);
+    box-shadow: inset 0 1px 0 #fff;
+}
 
 /* ---------- Karta zařízení ---------- */
 
@@ -185,59 +427,101 @@ a.hh-card:hover { border-color: #3b4350; transform: translateY(-1px); }
 
 .device-head { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
 .os-icon {
-    width: 40px; height: 40px; border-radius: 10px;
-    display: grid; place-items: center;
-    background: var(--hh-surface-2); color: #c4cad4;
+    width: 42px; height: 42px; border-radius: 13px;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--hh-icon-bg); color: var(--hh-icon-text);
+    border: 1px solid var(--hh-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
 }
-.device-name { font-weight: 600; line-height: 1.2; }
+.device-name { font-weight: 600; line-height: 1.2; color: var(--hh-heading); }
 .device-sub { color: var(--hh-muted); font-size: .82rem; }
-.device-card.is-offline .meters { opacity: .45; }
+.device-card.is-offline .meters { opacity: .5; }
 tr.is-disabled td { opacity: .55; }
 .component-tree td:first-child { white-space: nowrap; }
 .tree-indent { display: inline-block; color: var(--hh-muted); }
 
-.meter { margin-bottom: .65rem; }
+.meter { margin-bottom: .7rem; }
 .meter:last-child { margin-bottom: 0; }
-.meter-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--hh-muted); margin-bottom: .25rem; }
-.meter-label strong { color: var(--hh-text); font-weight: 600; }
-.meter-bar { height: 6px; border-radius: 99px; background: var(--hh-surface-2); overflow: hidden; }
-.meter-fill { height: 100%; border-radius: 99px; background: var(--hh-online); transition: width .4s; }
-.meter-fill.warning { background: var(--hh-stale); }
-.meter-fill.danger { background: var(--hh-offline); }
+.meter-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--hh-muted); margin-bottom: .3rem; }
+.meter-label strong { color: var(--hh-heading); font-weight: 600; }
+.meter-bar {
+    height: 8px; border-radius: 99px; overflow: hidden;
+    background: var(--hh-track);
+    border: 1px solid var(--hh-track-border);
+}
+.meter-fill { height: 100%; border-radius: 99px; background: var(--hh-fill-ok); transition: width .5s ease; }
+.meter-fill.warning { background: var(--hh-fill-warning); }
+.meter-fill.danger { background: var(--hh-fill-danger); }
 
-.device-foot { display: flex; justify-content: space-between; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--hh-border); font-size: .8rem; color: var(--hh-muted); }
+.device-foot {
+    display: flex; justify-content: space-between; gap: .5rem;
+    margin-top: 1rem; padding-top: .75rem;
+    border-top: 1px solid var(--hh-divider);
+    font-size: .8rem; color: var(--hh-muted);
+}
 
 /* ---------- Tabulky ---------- */
 
-.hh-table { --bs-table-bg: transparent; margin: 0; }
-.hh-table th { color: var(--hh-muted); font-weight: 500; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; border-bottom-color: var(--hh-border); }
-.hh-table td { vertical-align: middle; border-color: var(--hh-border); }
-.hh-table tbody tr:hover { background: var(--hh-surface-2); }
-.hh-table a.row-link { color: var(--hh-text); text-decoration: none; font-weight: 600; }
+.hh-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--hh-text);
+    --bs-table-border-color: var(--hh-divider);
+    margin: 0;
+}
+.hh-table th {
+    color: var(--hh-muted); font-weight: 600; font-size: .74rem;
+    text-transform: uppercase; letter-spacing: .06em;
+    border-bottom-color: var(--hh-divider);
+}
+.hh-table td { vertical-align: middle; border-color: var(--hh-divider); }
+.hh-table tbody tr { transition: background .15s; }
+.hh-table tbody tr:hover { background: var(--hh-hover); }
+.hh-table tbody tr:last-child td { border-bottom: 0; }
+.hh-table a.row-link { color: var(--hh-heading); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .hh-table a.row-link:hover { color: var(--hh-accent); }
+.hh-table .os-icon { border-radius: 10px; }
 
 .mini-bar { width: 80px; display: inline-block; vertical-align: middle; margin-right: .4rem; }
+
+code { color: var(--hh-accent); }
 
 /* ---------- Formuláře ---------- */
 
 .form-control, .form-select {
-    background-color: var(--hh-surface-2);
-    border-color: var(--hh-border);
+    background-color: var(--hh-input-bg);
+    border: 1px solid var(--hh-input-border);
     color: var(--hh-text);
-    border-radius: 8px;
+    border-radius: 12px;
+    box-shadow: var(--hh-input-shadow);
 }
+.form-control::placeholder { color: var(--hh-muted); opacity: .8; }
 .form-control:focus, .form-select:focus {
-    background-color: var(--hh-surface-2);
+    background-color: var(--hh-input-bg);
     color: var(--hh-text);
     border-color: var(--hh-accent);
-    box-shadow: 0 0 0 3px var(--hh-accent-soft);
+    box-shadow: var(--hh-input-shadow), 0 0 0 4px color-mix(in srgb, var(--hh-accent) 25%, transparent);
 }
-.form-label { font-weight: 500; font-size: .9rem; }
+.form-select option { background: var(--hh-solid); color: var(--hh-text); }
+.form-label { font-weight: 500; font-size: .9rem; color: var(--hh-heading); }
+.form-text { color: var(--hh-muted); }
+.form-check-input { background-color: var(--hh-input-bg); border-color: var(--hh-input-border); }
+.form-check-input:checked { background-color: var(--hh-accent); border-color: var(--hh-accent); }
 .field-validation-error { color: var(--hh-offline); font-size: .82rem; }
 .input-validation-error { border-color: var(--hh-offline) !important; }
 
-.filter-bar { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.25rem; }
-.filter-bar .form-control, .filter-bar .form-select { width: auto; min-width: 170px; }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1.25rem; }
+.filter-bar .form-control, .filter-bar .form-select { width: auto; min-width: 180px; }
+
+/* ---------- Upozornění ---------- */
+
+.alert {
+    border-radius: var(--hh-radius-sm);
+    box-shadow: var(--hh-highlight);
+}
+:root[data-theme="glass"] .alert {
+    --bs-alert-bg: color-mix(in srgb, var(--bs-alert-color) 14%, transparent);
+    --bs-alert-border-color: color-mix(in srgb, var(--bs-alert-color) 30%, transparent);
+}
 
 /* ---------- Detail ---------- */
 
@@ -246,43 +530,304 @@ tr.is-disabled td { opacity: .55; }
 .kv dd { margin: 0; word-break: break-word; }
 
 .api-key {
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-    background: var(--hh-surface-2);
-    border: 1px solid var(--hh-border);
-    border-radius: 8px;
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    background: var(--hh-input-bg);
+    border: 1px solid var(--hh-input-border);
+    box-shadow: var(--hh-input-shadow);
+    border-radius: 12px;
     padding: .5rem .75rem;
     font-size: .85rem;
     word-break: break-all;
     flex: 1;
 }
 
-.chart-box { position: relative; height: 180px; }
-.chart-box svg { width: 100%; height: 100%; display: block; }
+.chart-box { position: relative; height: 190px; }
+.chart-box svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .chart-legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--hh-muted); }
-.chart-legend span::before { content: ""; display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: .35rem; vertical-align: middle; background: currentColor; }
+.chart-legend span::before {
+    content: ""; display: inline-block; width: 12px; height: 4px; border-radius: 2px;
+    margin-right: .4rem; vertical-align: middle; background: currentColor;
+}
 
 code.snippet {
     display: block; white-space: pre; overflow-x: auto;
-    background: #0b0e12; border: 1px solid var(--hh-border); border-radius: 8px;
-    padding: .9rem 1rem; color: #c8d3e0; font-size: .82rem;
+    background: var(--hh-code-bg);
+    border: 1px solid var(--hh-border);
+    border-radius: 12px;
+    padding: .9rem 1rem; color: var(--hh-code-text); font-size: .82rem;
 }
+
+details summary { color: var(--hh-accent); cursor: pointer; }
 
 /* ---------- Prázdné stavy a zástupné bloky ---------- */
 
 .empty-state { text-align: center; padding: 3rem 1rem; color: var(--hh-muted); }
-.empty-state .icon { width: 42px; height: 42px; margin-bottom: .75rem; opacity: .6; }
+.empty-state .icon { width: 44px; height: 44px; margin-bottom: .75rem; opacity: .7; }
 
 .placeholder-box {
-    border: 1px dashed #3b4350; border-radius: 10px;
-    display: grid; place-items: center;
+    border: 1px dashed var(--hh-border-dashed);
+    border-radius: var(--hh-radius-sm);
+    display: grid; place-items: center; text-align: center;
     color: var(--hh-muted); font-size: .85rem;
-    min-height: 140px;
-    background: var(--hh-surface-2);
+    min-height: 140px; padding: 1rem;
+    background: var(--hh-surface-soft);
 }
 
-.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); vertical-align: -2px; margin-right: .4rem; }
+.swatch {
+    display: inline-block; width: 15px; height: 15px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .5);
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, .45), 0 1px 2px rgba(0, 0, 0, .25);
+    vertical-align: -2px; margin-right: .45rem;
+}
 
-.progress-ring { --p: 0; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center;
-    background: conic-gradient(var(--hh-accent) calc(var(--p) * 1%), var(--hh-surface-2) 0); }
-.progress-ring > div { width: 96px; height: 96px; border-radius: 50%; background: var(--hh-surface); display: grid; place-items: center; font-weight: 700; font-size: 1.3rem; }
-.min-w-0 { min-width: 0; }
+.progress-ring {
+    --p: 0;
+    width: 124px; height: 124px; border-radius: 50%;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: conic-gradient(var(--hh-accent) calc(var(--p) * 1%), var(--hh-track) 0);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--hh-accent) 30%, transparent);
+}
+.progress-ring > div {
+    width: 98px; height: 98px; border-radius: 50%;
+    background: var(--hh-ring-inner);
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 1.35rem; color: var(--hh-heading);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+/* =========================================================
+   Pozadí (.hh-bg v _Layout.cshtml) – statické, nic se nehýbe.
+   Každý motiv má vlastní vrstvy, zobrazí se jen ty aktivního motivu.
+   ========================================================= */
+
+.hh-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--hh-page-bg);
+}
+.hh-bg > div { position: absolute; inset: 0; display: none; }
+:root[data-theme="glass"] .bg-glass,
+:root[data-theme="aero"] .bg-aero { display: block; }
+.hh-bg span { position: absolute; display: block; }
+
+/* ---------- Liquid Glass: barevná aurora ---------- */
+
+.bg-glass {
+    background: radial-gradient(120% 90% at 50% 115%, #0c1236 0%, #07080f 55%, #05060a 100%);
+}
+.bg-glass .blob {
+    left: var(--x);
+    top: var(--y);
+    width: var(--size, 64vmax);
+    height: var(--size, 64vmax);
+    margin: calc(var(--size, 64vmax) / -2) 0 0 calc(var(--size, 64vmax) / -2);
+    border-radius: 50%;
+    background: radial-gradient(circle at center, var(--c) 0%, color-mix(in srgb, var(--c) 45%, transparent) 30%, transparent 64%);
+    opacity: var(--o, .88);
+}
+/* Jemné zrno proti „schodům“ v přechodech + ztmavené okraje */
+.bg-glass .grain {
+    inset: 0;
+    opacity: .09;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.bg-glass .vignette {
+    inset: 0;
+    background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 45%, rgba(0, 0, 0, .55) 100%);
+}
+
+/* ---------- Frutiger Aero: nebe, slunce, vlna, kopce, bubliny ---------- */
+
+.bg-aero .sky {
+    inset: 0;
+    background: linear-gradient(180deg, #1872cc 0%, #3596e3 20%, #6dbdf0 44%, #b4e2f8 64%, #e4f6f6 78%, #f3fbea 86%);
+}
+.bg-aero .sun {
+    width: 70vmax; height: 70vmax;
+    left: 84%; top: 4%;
+    margin: -35vmax 0 0 -35vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, rgba(255, 255, 240, .85) 7%, rgba(255, 255, 255, .35) 22%, rgba(255, 255, 255, 0) 55%);
+}
+.bg-aero .rays {
+    width: 120vmax; height: 120vmax;
+    left: 84%; top: 4%;
+    margin: -60vmax 0 0 -60vmax;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 8deg, rgba(255, 255, 255, .2) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 15deg);
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, rgba(0, 0, 0, .5) 40%, transparent 100%);
+    mask-image: radial-gradient(circle closest-side, #000 0%, rgba(0, 0, 0, .5) 40%, transparent 100%);
+}
+/* Bílá „Vista“ vlna nad kopci */
+.bg-aero .swoosh {
+    left: -5%; right: -5%;
+    bottom: 22vh; height: 34vh;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 300' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='white' stop-opacity='0'/><stop offset='.3' stop-color='white' stop-opacity='.75'/><stop offset='.7' stop-color='white' stop-opacity='.6'/><stop offset='1' stop-color='white' stop-opacity='0'/></linearGradient></defs><path d='M-40 230 C 300 70 720 300 1100 130 S 1480 60 1500 80' fill='none' stroke='url(%23g)' stroke-width='30' stroke-linecap='round'/><path d='M-40 262 C 320 120 740 320 1120 168 S 1480 104 1500 120' fill='none' stroke='url(%23g)' stroke-opacity='.55' stroke-width='9'/><path d='M-40 200 C 280 60 700 250 1080 110 S 1480 40 1500 55' fill='none' stroke='url(%23g)' stroke-opacity='.4' stroke-width='4'/></svg>") center / 100% 100% no-repeat;
+}
+/* Lesklé zelené kopce */
+.bg-aero .hills {
+    left: 0; right: 0; bottom: 0;
+    height: 40vh;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'><defs><linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23c6eb98'/><stop offset='1' stop-color='%237cbf55'/></linearGradient><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a6e05f'/><stop offset='.45' stop-color='%2366b83a'/><stop offset='1' stop-color='%233a8420'/></linearGradient></defs><path d='M0 150 C 260 60 520 90 760 140 S 1220 100 1440 50 V400 H0Z' fill='url(%23a)' opacity='.9'/><path d='M0 250 C 320 150 640 190 880 240 S 1270 200 1440 170 V400 H0Z' fill='url(%23b)'/><path d='M0 252 C 320 152 640 192 880 242 S 1270 202 1440 172' fill='none' stroke='white' stroke-opacity='.6' stroke-width='3'/><path d='M0 152 C 260 62 520 92 760 142 S 1220 102 1440 52' fill='none' stroke='white' stroke-opacity='.45' stroke-width='2'/></svg>") bottom / 100% 100% no-repeat;
+}
+/* Bubliny */
+.bg-aero .bubble {
+    left: var(--x);
+    top: var(--y);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95) 0 7%, rgba(255, 255, 255, .4) 16%, rgba(255, 255, 255, .06) 48%, rgba(170, 225, 255, .22) 72%, rgba(255, 255, 255, .6) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .65), inset -3px -5px 10px rgba(110, 195, 255, .35);
+    opacity: .85;
+}
+
+/* =========================================================
+   Dynamické sklo
+   - výchozí odlesk skla (::before u karet) je pevný a nehýbe se
+   - pod kurzorem se plynule objeví druhá, slabá záře (::after), která
+     kurzor sleduje bez zpoždění; po odjetí na místě zmizí
+   - „tekuté“ zmáčknutí tlačítek a karet
+   ========================================================= */
+
+:root[data-theme="glass"] {
+    --hh-spot: rgba(255, 255, 255, .07);
+}
+:root[data-theme="aero"] {
+    --hh-spot: rgba(120, 205, 255, .2);
+}
+:root {
+    /* Polovina šířky pruhu záře; u malých prvků nejvýš 48 % jejich rozměru */
+    --hh-band: min(180px, 48%);
+    /* Ztlumení konců pruhu – dosáhne až k okraji, tam má zhruba 40 % síly */
+    --hh-band-fade-y: linear-gradient(180deg, rgba(0, 0, 0, .4) 0%, rgba(0, 0, 0, .62) 8%, rgba(0, 0, 0, .85) 18%, #000 30%, #000 70%, rgba(0, 0, 0, .85) 82%, rgba(0, 0, 0, .62) 92%, rgba(0, 0, 0, .4) 100%);
+    --hh-band-fade-x: linear-gradient(90deg, rgba(0, 0, 0, .4) 0%, rgba(0, 0, 0, .62) 8%, rgba(0, 0, 0, .85) 18%, #000 30%, #000 70%, rgba(0, 0, 0, .85) 82%, rgba(0, 0, 0, .62) 92%, rgba(0, 0, 0, .4) 100%);
+    /* Šum v průhlednosti (80–100 %), rozbíjí „schody“ v jemných přechodech */
+    --hh-dither: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .4 0 0 0 .7'/></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>");
+}
+
+.hh-card,
+.sidebar,
+.topbar,
+.btn-primary,
+.btn-icon,
+.btn-outline-secondary {
+    isolation: isolate;
+    transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease, background .2s ease;
+}
+.btn-primary, .btn-icon, .btn-outline-secondary { position: relative; overflow: hidden; }
+
+/* Pevný odlesk karty pod obsahem */
+.hh-card::before { z-index: -1; }
+
+/* Záře pod kurzorem – poloha se mění okamžitě, plynule jen objevení a zmizení */
+.hh-card::after,
+.sidebar::after,
+.topbar::after,
+.btn-primary::after,
+.btn-icon::after,
+.btn-outline-secondary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Svislý pruh přes celou výšku prvku, sleduje kurzor vodorovně.
+       Zvonovitý průběh = měkké, rozmazané okraje. */
+    background: linear-gradient(90deg,
+        transparent calc(var(--mx, 50%) - var(--hh-band) * 1),
+        color-mix(in srgb, var(--hh-spot) 8%, transparent) calc(var(--mx, 50%) - var(--hh-band) * 0.75),
+        color-mix(in srgb, var(--hh-spot) 30%, transparent) calc(var(--mx, 50%) - var(--hh-band) * 0.5),
+        color-mix(in srgb, var(--hh-spot) 62%, transparent) calc(var(--mx, 50%) - var(--hh-band) * 0.3),
+        color-mix(in srgb, var(--hh-spot) 88%, transparent) calc(var(--mx, 50%) - var(--hh-band) * 0.15),
+        var(--hh-spot) var(--mx, 50%),
+        color-mix(in srgb, var(--hh-spot) 88%, transparent) calc(var(--mx, 50%) + var(--hh-band) * 0.15),
+        color-mix(in srgb, var(--hh-spot) 62%, transparent) calc(var(--mx, 50%) + var(--hh-band) * 0.3),
+        color-mix(in srgb, var(--hh-spot) 30%, transparent) calc(var(--mx, 50%) + var(--hh-band) * 0.5),
+        color-mix(in srgb, var(--hh-spot) 8%, transparent) calc(var(--mx, 50%) + var(--hh-band) * 0.75),
+        transparent calc(var(--mx, 50%) + var(--hh-band) * 1));
+    /* Konce pruhu (nahoře a dole) plynule ztlumené + jemný šum proti viditelným
+       „schodům“ v přechodu (dithering). */
+    -webkit-mask-image: var(--hh-band-fade-y), var(--hh-dither);
+    mask-image: var(--hh-band-fade-y), var(--hh-dither);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    opacity: 0;
+    transition: opacity .45s ease;
+}
+/* Boční panel je vysoký a úzký – tam pruh přes celou šířku, sleduje kurzor svisle */
+.sidebar::after {
+    background: linear-gradient(180deg,
+        transparent calc(var(--my, 50%) - var(--hh-band) * 1),
+        color-mix(in srgb, var(--hh-spot) 8%, transparent) calc(var(--my, 50%) - var(--hh-band) * 0.75),
+        color-mix(in srgb, var(--hh-spot) 30%, transparent) calc(var(--my, 50%) - var(--hh-band) * 0.5),
+        color-mix(in srgb, var(--hh-spot) 62%, transparent) calc(var(--my, 50%) - var(--hh-band) * 0.3),
+        color-mix(in srgb, var(--hh-spot) 88%, transparent) calc(var(--my, 50%) - var(--hh-band) * 0.15),
+        var(--hh-spot) var(--my, 50%),
+        color-mix(in srgb, var(--hh-spot) 88%, transparent) calc(var(--my, 50%) + var(--hh-band) * 0.15),
+        color-mix(in srgb, var(--hh-spot) 62%, transparent) calc(var(--my, 50%) + var(--hh-band) * 0.3),
+        color-mix(in srgb, var(--hh-spot) 30%, transparent) calc(var(--my, 50%) + var(--hh-band) * 0.5),
+        color-mix(in srgb, var(--hh-spot) 8%, transparent) calc(var(--my, 50%) + var(--hh-band) * 0.75),
+        transparent calc(var(--my, 50%) + var(--hh-band) * 1));
+    -webkit-mask-image: var(--hh-band-fade-x), var(--hh-dither);
+    mask-image: var(--hh-band-fade-x), var(--hh-dither);
+}
+.is-lit::after {
+    opacity: 1;
+    transition-duration: .2s;
+}
+
+/* „Tekuté“ zmáčknutí – pružný návrat */
+a.hh-card:active { transform: scale(.985); }
+.btn:active { transform: scale(.94); }
+
+/* ---------- Úsporný režim (html.hh-lite) ----------
+   Vypne rozmazání a světelné efekty skla. Zapne se sám na slabších
+   počítačích nebo ručně přepínačem v bočním panelu. */
+
+:root.hh-lite .sidebar,
+:root.hh-lite .topbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--hh-lite-panel);
+}
+:root.hh-lite .is-lit::after { opacity: 0; }
+:root.hh-lite .hh-card,
+:root.hh-lite .sidebar,
+:root.hh-lite .topbar,
+:root.hh-lite .btn { transition: none; }
+
+.effects-toggle {
+    display: flex; align-items: center; gap: .45rem;
+    width: 100%; margin-top: .6rem;
+    padding: .35rem .6rem;
+    border-radius: 10px;
+    border: 1px solid var(--hh-divider);
+    background: transparent;
+    color: var(--hh-muted);
+    font-size: .78rem;
+    text-align: left;
+}
+.effects-toggle:hover { background: var(--hh-hover); color: var(--hh-text); }
+.effects-toggle .icon { width: 15px; height: 15px; }
+.effects-toggle .fx-lite { display: none; }
+:root.hh-lite .effects-toggle .fx-full { display: none; }
+:root.hh-lite .effects-toggle .fx-lite { display: inline; }
+
+/* ---------- Přístupnost ---------- */
+
+/* „Omezit průhlednost“ v systému → plné plochy */
+@media (prefers-reduced-transparency: reduce) {
+    :root[data-theme="glass"] { --hh-surface: #191c25; --hh-sidebar-bg: #151821; --hh-topbar-bg: #12141b; }
+    :root[data-theme="aero"] { --hh-surface: #f4faff; --hh-sidebar-bg: #eef7fd; --hh-topbar-bg: #f4faff; }
+    .sidebar, .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    a.hh-card:hover, a.hh-card:active, .btn:active { transform: none; }
+    html.theme-switching *, html.theme-switching *::before { transition: none !important; }
+}

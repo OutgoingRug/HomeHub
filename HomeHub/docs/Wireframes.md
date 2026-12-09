@@ -46,8 +46,8 @@ Počítače                         | 3D tiskárna
 
 ## 2. Zařízení – seznam (`/Devices`)
 
-Filtr (hledání, stav, OS) a tabulka: název + hostname, stav, OS, IP, mini bary
-CPU / RAM / Disk, kdy se naposledy ozvalo, akce upravit/odebrat.
+Filtr (hledání, stav, typ, zobrazit deaktivovaná) a tabulka: název + hostname,
+stav, typ, IP, mini bary CPU / RAM / Disk, kdy se agent naposledy ozval, úprava.
 
 ## 3. Zařízení – detail (`/Devices/Details/{id}`)
 
@@ -55,20 +55,21 @@ CPU / RAM / Disk, kdy se naposledy ozvalo, akce upravit/odebrat.
 +------------------------------------+ +-------------------+
 | [OS] Název            ● Online     | | Informace         |
 | CPU ▓▓░  RAM ▓▓▓░  Disk ▓▓░        | | hostname, IP, OS, |
-+------------------------------------+ | uptime, agent...  |
++------------------------------------+ | MAC, uptime...    |
 +------------------------------------+ +-------------------+
 | Historie vytížení (graf CPU / RAM) | | Připojení Agenta  |
 |  /\/\__/\/\___/\                   | | API klíč [kopír.] |
-+------------------------------------+ | nový klíč, curl   |
-                                       +-------------------+
-                                       | Odebrat           |
+| Komponenty (strom CPU, GPU, disky) | | nový klíč, curl   |
++------------------------------------+ +-------------------+
+                                       | Deaktivovat/Smazat|
                                        +-------------------+
 ```
 
 ## 4. Zařízení – formulář (`/Devices/Create`, `/Devices/Edit/{id}`)
 
-Název (povinný), OS, hostname, IP (validace), poznámka. Po vytvoření se
-jednorázově zobrazí celý API klíč pro Agenta.
+Název (povinný), typ zařízení, hostname, umístění, IP a MAC adresa (validace,
+MAC musí být unikátní), poznámka. U počítače a serveru se po vytvoření rovnou
+založí agent a jednorázově se zobrazí jeho API klíč.
 
 ## 5. 3D tiskárna (`/Printer`, `/Printer/History`)
 

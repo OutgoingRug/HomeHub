@@ -3,17 +3,70 @@
     string Active(string c) => string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
 <!DOCTYPE html>
-<html lang="cs" data-bs-theme="dark">
+<html lang="cs" data-theme="glass" data-bs-theme="dark">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>@ViewData["Title"] · HomeHub</title>
+    @* Motiv se nastaví ještě před vykreslením stránky, aby neproblikl špatný.
+       glass = tmavý Liquid Glass, aero = světlý Frutiger Aero. *@
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("hh-theme"); } catch (e) { }
+            if (theme !== "glass" && theme !== "aero") {
+                theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "aero" : "glass";
+            }
+            var root = document.documentElement;
+            root.setAttribute("data-theme", theme);
+            root.setAttribute("data-bs-theme", theme === "aero" ? "light" : "dark");
+
+            // Úsporný režim: ruční volba, jinak automaticky na slabším hardwaru
+            // nebo když má uživatel v systému omezené animace.
+            var effects = null;
+            try { effects = localStorage.getItem("hh-effects"); } catch (e) { }
+            var weak = (navigator.hardwareConcurrency || 8) <= 4
+                || (navigator.deviceMemory || 8) <= 4
+                || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (effects === "lite" || (effects !== "full" && weak)) {
+                root.classList.add("hh-lite");
+            }
+        })();
+    </script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/HomeHub.styles.css" asp-append-version="true"/>
 </head>
 <body>
+@* Animované pozadí – každý motiv má vlastní vrstvy, zobrazí se jen ty aktivního motivu. *@
+<div class="hh-bg" aria-hidden="true">
+    <div class="bg-glass">
+        <span class="blob" style="--c:#2f55ff;--x:12%;--y:8%"></span>
+        <span class="blob" style="--c:#9b3cff;--x:92%;--y:22%"></span>
+        <span class="blob" style="--c:#00c2a8;--x:70%;--y:104%;--o:.7"></span>
+        <span class="blob" style="--c:#ff3d8b;--x:22%;--y:88%;--o:.5;--size:55vmax"></span>
+        <span class="blob" style="--c:#ff9f43;--x:58%;--y:42%;--o:.22;--size:45vmax"></span>
+        <span class="grain"></span>
+        <span class="vignette"></span>
+    </div>
+    <div class="bg-aero">
+        <span class="sky"></span>
+        <span class="rays"></span>
+        <span class="sun"></span>
+        <span class="swoosh"></span>
+        <span class="hills"></span>
+        @foreach (var (x, y, size) in new[]
+                  {
+                      (6, 78, 46), (13, 58, 22), (22, 86, 64), (31, 40, 18), (44, 70, 30), (52, 22, 16),
+                      (63, 82, 52), (71, 50, 20), (79, 64, 38), (88, 30, 24), (92, 76, 70), (97, 54, 18)
+                  })
+        {
+            <span class="bubble" style="--x:@(x)%;--y:@(y)%;--s:@(size)px"></span>
+        }
+    </div>
+</div>
+
 <div class="app">
     <aside class="sidebar" id="sidebar">
         <a class="brand" asp-controller="Home" asp-action="Index">
@@ -40,6 +93,10 @@
         <div class="sidebar-footer">
             <span class="dot online"></span> Server běží
             <div class="text-muted small">v0.1 · @DateTime.Now.Year</div>
+            <button type="button" class="effects-toggle" data-effects-toggle title="Přepnout efekty skla (rozmazání a odlesky)">
+                <span class="fx-full">@Icons.Get("sparkles") Efekty: plné</span>
+                <span class="fx-lite">@Icons.Get("leaf") Efekty: úsporné</span>
+            </button>
         </div>
     </aside>
 
@@ -57,6 +114,11 @@
             </div>
             <div class="topbar-actions">
                 @await RenderSectionAsync("Actions", required: false)
+                <button type="button" class="btn btn-icon theme-toggle" data-theme-toggle
+                        aria-label="Přepnout světlý / tmavý motiv" title="Přepnout světlý / tmavý motiv">
+                    <span class="theme-icon-light">@Icons.Get("sun")</span>
+                    <span class="theme-icon-dark">@Icons.Get("moon")</span>
+                </button>
             </div>
         </header>
 
