@@ -1,0 +1,25 @@
+# systemd služba pro Linux – ruční varianta. Jednodušší je: sudo ./HomeHub.Agent install
+# 1) Publikovaného agenta zkopíruj do /opt/homehub-agent
+# 2) sudo cp homehub-agent.service /etc/systemd/system/
+# 3) sudo systemctl daemon-reload && sudo systemctl enable --now homehub-agent
+# Log: journalctl -u homehub-agent -f
+
+[Unit]
+Description=HomeHub Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/opt/homehub-agent/HomeHub.Agent
+WorkingDirectory=/opt/homehub-agent
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/homehub-agent
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

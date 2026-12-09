@@ -1,0 +1,24 @@
+# Platí pro celou solution (server i agenta)
+
+# Výstupy buildu
+bin/
+obj/
+publish/
+
+# Uživatelská nastavení IDE
+*.user
+*.suo
+*.DotSettings.user
+.vs/
+
+# Lokální tajné nastavení (hesla, API klíče) – nikdy necommitovat
+appsettings.Local.json
+*.env
+
+# Nastavení upravené na stránce Nastavení (patří konkrétnímu serveru)
+/HomeHub/settings.json*
+
+# Logy a dočasné soubory
+*.log
+Thumbs.db
+.DS_Store

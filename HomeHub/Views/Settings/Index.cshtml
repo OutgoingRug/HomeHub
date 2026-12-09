@@ -1,0 +1,147 @@
+@model SettingsViewModel
+@{
+    ViewData["Title"] = "Nastavení";
+
+    // Nápověda pod políčkem = Description z atributu [Display] ve SettingsViewModel.
+    string? Help(string property) =>
+        ViewData.ModelMetadata.Properties.FirstOrDefault(p => p.PropertyName == property)?.Description;
+}
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <form asp-action="Index" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="hh-card mb-4">
+                <div class="hh-card-header"><h2>@Icons.Get("computer") Agenti a stav zařízení</h2></div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="HeartbeatIntervalSeconds" class="form-label"></label>
+                        <input asp-for="HeartbeatIntervalSeconds" class="form-control" type="number"/>
+                        <span asp-validation-for="HeartbeatIntervalSeconds"></span>
+                        <div class="form-text">@Help(nameof(Model.HeartbeatIntervalSeconds))</div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="StaleAfterSeconds" class="form-label"></label>
+                        <input asp-for="StaleAfterSeconds" class="form-control" type="number"/>
+                        <span asp-validation-for="StaleAfterSeconds"></span>
+                        <div class="form-text">@Help(nameof(Model.StaleAfterSeconds))</div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="OfflineAfterSeconds" class="form-label"></label>
+                        <input asp-for="OfflineAfterSeconds" class="form-control" type="number"/>
+                        <span asp-validation-for="OfflineAfterSeconds"></span>
+                        <div class="form-text">@Help(nameof(Model.OfflineAfterSeconds))</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hh-card mb-4">
+                <div class="hh-card-header"><h2>@Icons.Get("sparkles") Připojování nových počítačů</h2></div>
+                <div class="form-check mb-1">
+                    <input asp-for="EnableEnrollment" class="form-check-input"/>
+                    <label asp-for="EnableEnrollment" class="form-check-label"></label>
+                </div>
+                <div class="form-text mb-3">@Help(nameof(Model.EnableEnrollment))</div>
+
+                <div class="form-check mb-1">
+                    <input asp-for="EnableDiscovery" class="form-check-input"/>
+                    <label asp-for="EnableDiscovery" class="form-check-label"></label>
+                </div>
+                <div class="form-text mb-3">@Help(nameof(Model.EnableDiscovery))</div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DiscoveryPort" class="form-label"></label>
+                        <input asp-for="DiscoveryPort" class="form-control" type="number"/>
+                        <span asp-validation-for="DiscoveryPort"></span>
+                        <div class="form-text">
+                            @Help(nameof(Model.DiscoveryPort))
+                            @if (Model.DiscoveryListeningPort is int listening)
+                            {
+                                <span class="d-block">Teď poslouchá na portu <strong>@listening</strong>.</span>
+                            }
+                            else
+                            {
+                                <span class="d-block">Hledání serveru teď neběží (port je obsazený, nebo bylo při startu vypnuté).</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EnrollmentPendingTimeoutSeconds" class="form-label"></label>
+                        <input asp-for="EnrollmentPendingTimeoutSeconds" class="form-control" type="number"/>
+                        <span asp-validation-for="EnrollmentPendingTimeoutSeconds"></span>
+                        <div class="form-text">@Help(nameof(Model.EnrollmentPendingTimeoutSeconds))</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hh-card mb-4">
+                <div class="hh-card-header"><h2>@Icons.Get("history") Naměřená data</h2></div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MetricRetentionDays" class="form-label"></label>
+                        <input asp-for="MetricRetentionDays" class="form-control" type="number"/>
+                        <span asp-validation-for="MetricRetentionDays"></span>
+                        <div class="form-text">@Help(nameof(Model.MetricRetentionDays))</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="RetentionCleanupIntervalMinutes" class="form-label"></label>
+                        <input asp-for="RetentionCleanupIntervalMinutes" class="form-control" type="number"/>
+                        <span asp-validation-for="RetentionCleanupIntervalMinutes"></span>
+                    </div>
+                </div>
+            </div>
+
+            <details class="hh-card mb-4">
+                <summary class="fw-medium">Pokročilé</summary>
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MaxMetricsPerHeartbeat" class="form-label"></label>
+                        <input asp-for="MaxMetricsPerHeartbeat" class="form-control" type="number"/>
+                        <span asp-validation-for="MaxMetricsPerHeartbeat"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MaxComponentsPerHeartbeat" class="form-label"></label>
+                        <input asp-for="MaxComponentsPerHeartbeat" class="form-control" type="number"/>
+                        <span asp-validation-for="MaxComponentsPerHeartbeat"></span>
+                    </div>
+                </div>
+                <div class="form-text">Ochrana proti chybnému agentovi, který by posílal obrovská data. Běžně není potřeba měnit.</div>
+            </details>
+
+            <button class="btn btn-primary" type="submit">@Icons.Get("check") Uložit nastavení</button>
+        </form>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="hh-card mb-4">
+            <div class="hh-card-header"><h2>@Icons.Get("info") Server</h2></div>
+            <dl class="kv">
+                <dt>Databáze</dt><dd>@Model.DatabaseDescription</dd>
+                <dt>Prostředí</dt><dd>@Model.EnvironmentName</dd>
+                <dt>Nastavení</dt><dd>@(Model.HasCustomSettings ? "upravené na webu" : "výchozí (appsettings.json)")</dd>
+                <dt>Soubor</dt><dd><code class="small">@Model.SettingsFilePath</code></dd>
+            </dl>
+            <p class="small text-muted mb-0">
+                Připojení k databázi se nastavuje v <code>appsettings.json</code> – bez něj by se aplikace nespustila,
+                proto ho nejde měnit tady.
+            </p>
+        </div>
+
+        @if (Model.HasCustomSettings)
+        {
+            <div class="hh-card">
+                <div class="hh-card-header"><h2>@Icons.Get("history") Výchozí hodnoty</h2></div>
+                <p class="small text-muted">Smaže nastavení uložené na webu a vrátí hodnoty z <code>appsettings.json</code>.</p>
+                <form asp-action="Reset" method="post" onsubmit="return confirm('Vrátit všechna nastavení na výchozí hodnoty?')">
+                    <button class="btn btn-sm btn-outline-warning" type="submit">Obnovit výchozí</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

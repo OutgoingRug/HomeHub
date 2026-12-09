@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd služba pro macOS.
+  1) Publikovaného agenta zkopíruj do /usr/local/homehub-agent
+  2) sudo cp com.homehub.agent.plist /Library/LaunchDaemons/
+  3) sudo launchctl bootstrap system /Library/LaunchDaemons/com.homehub.agent.plist
+  Odinstalace: sudo launchctl bootout system/com.homehub.agent
+  Log: /var/log/homehub-agent.log
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.homehub.agent</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/homehub-agent/HomeHub.Agent</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/usr/local/homehub-agent</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <!-- Když agent spadne, launchd ho spustí znovu -->
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    <key>StandardOutPath</key>
+    <string>/var/log/homehub-agent.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/homehub-agent.log</string>
+</dict>
+</plist>
